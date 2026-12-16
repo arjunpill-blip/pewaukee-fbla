@@ -1,0 +1,43 @@
+name: New school year reminder
+on:
+  schedule:
+    - cron: "0 15 1 8 *"   # August 1, 10 AM Central
+  workflow_dispatch:
+permissions:
+  issues: write
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const year = new Date().getFullYear();
+            const title = `New school year ${year}-${String(year + 1).slice(2)}: update the website`;
+            const open = await github.rest.issues.listForRepo({ ...context.repo, state: 'open' });
+            if (open.data.some((i) => i.title === title)) return;
+            await github.rest.issues.create({ ...context.repo, title, body: [
+              'Time to update pewaukeefbla.org for the new school year. Everything below is in the chapter Google Sheet (see SHEET.md), no code needed.',
+              '',
+              '**Settings tab**',
+              '- [ ] `school_year`',
+              '- [ ] Conference host: `conference_hosted_by_us`, `conference_host_school`, `conference_host_city`',
+              '- [ ] `conference_date` and `conference_start_time` (leave blank until announced)',
+              '- [ ] `conference_registration_link` if there is one',
+              '- [ ] State: `state_city`, `state_venue`, `state_start_date`, `state_end_date` (wifbla.org)',
+              '- [ ] Nationals: `national_city`, `national_start_date`, `national_end_date` (fbla.org/nlc)',
+              '- [ ] Open the Home page and check the voyage map shows the new season',
+              '- [ ] `meetings_when`, `meetings_where`, `dues`',
+              '',
+              '**Other tabs**',
+              '- [ ] Officers: this year\'s officer team',
+              '- [ ] Results: last year\'s results and state/national qualifiers',
+              '- [ ] Workshops: this year\'s conference workshops (if published)',
+              '- [ ] Events: compare with FBLA\'s new Competitive Events Overview poster (added, removed or renamed events, team sizes, elements)',
+              '',
+              '**Accounts** (see the ownership table in README.md)',
+              '- [ ] Add this year\'s web officer to the GitHub organization; remove graduates',
+              '- [ ] Advisors still own the domain, Cloudflare, the Google Sheet and the form script',
+              '',
+              'Changes go live the next morning, or right away with Actions → Build and deploy → Run workflow.',
+            ].join('\n') });

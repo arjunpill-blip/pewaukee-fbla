@@ -1,0 +1,22 @@
+key,value,what it does
+school_year,2026-27,Shown on the conference page
+conference_hosted_by_us,no,yes in years Pewaukee High School hosts the Region 7 conference
+conference_host_school,Menomonee Falls High School,Ignored when hosted_by_us is yes
+conference_host_city,Menomonee Falls,Ignored when hosted_by_us is yes
+conference_date,2027-02-06,Regionals. Format 2027-02-06 (or a Google Sheets date). Leave blank for "coming soon"
+conference_start_time,,e.g. 8:00 AM
+conference_registration_link,,Optional link chapters use to register
+state_city,Green Bay,State Leadership Conference city
+state_venue,KI Convention Center,Optional
+state_start_date,2027-04-05,First day of State (from wifbla.org)
+state_end_date,2027-04-06,Last day of State
+state_start_time,,Optional. Blank = countdown runs to midnight
+national_city,"Columbus, Ohio",National Leadership Conference city (from fbla.org/nlc)
+national_venue,,Optional
+national_start_date,2027-06-23,First day of nationals
+national_end_date,2027-06-26,Last day of nationals
+national_start_time,,Optional
+meetings_when,,e.g. Every other Tuesday after school
+meetings_where,,e.g. Room 214
+dues,,e.g. $25 for the year
+form_endpoint,https://script.google.com/macros/s/AKfycbw6GPw66iWQTrMRF7o9WAFZzDcdIUzy-NjLguKZHRxBEQMfeirfViqnkWb69YDv8tE/exec,The Google Apps Script /exec link for the forms

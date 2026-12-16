@@ -1,0 +1,77 @@
+cluster,event,team_size,grades,elements
+Agriculture,Agribusiness,1,9-12,OT
+"Arts, Entertainment & Design",Broadcast Journalism,1-3,9-12,PRES T
+"Arts, Entertainment & Design",Digital Animation,1-3,9-12,PJA PRES T
+"Arts, Entertainment & Design",Digital Video Production,1-3,9-12,PJA PRES T
+"Arts, Entertainment & Design",Graphic Design,1-3,9-12,PRES T
+"Arts, Entertainment & Design",Journalism,1,9-12,OT
+"Arts, Entertainment & Design",Public Service Announcement,1-3,9-12,PRES T
+"Arts, Entertainment & Design",Visual Design,1-3,9-12,PRES T
+"Arts, Entertainment & Design",Website Design,1-3,9-12,PRES T
+Career Ready Practice,Career Portfolio,1,9-12,PRES
+Career Ready Practice,Job Interview,1,9-12,PJA PRES I
+Digital Technology,Coding & Programming,1-3,9-12,PRES T
+Digital Technology,Computer Game & Simulation Programming,1-3,9-12,PRES T
+Digital Technology,Computer Problem Solving,1,9-12,OT
+Digital Technology,Cybersecurity,1,9-12,OT
+Digital Technology,Data Analysis,1-3,9-12,PRES T
+Digital Technology,Data Science & AI,1,9-12,OT
+Digital Technology,Introduction to Information Technology,1,9-10,OT
+Digital Technology,Introduction to Programming,1-3,9-10,PRES T
+Digital Technology,Management Information Systems,1-3,9-12,OT PRES RP
+Digital Technology,Mobile Application Development,1-3,9-12,PRES T
+Digital Technology,Network Design,1-3,9-12,OT PRES RP
+Digital Technology,Networking Infrastructures,1,9-12,OT
+Digital Technology,Technology Support & Services,1,9-12,OT PRES RP
+Digital Technology,Website Coding & Development,1-3,9-12,PRES T
+Education,Future Business Educator,1,9-12,PJA PRES
+Financial Services,Accounting,1,9-12,OT
+Financial Services,Advanced Accounting,1,9-12,OT
+Financial Services,Banking & Financial Systems,1-3,9-12,OT PRES RP
+Financial Services,Economics,1,9-12,OT
+Financial Services,Financial Planning,1-3,9-12,PRES T
+Financial Services,Financial Statement Analysis,1-3,9-12,PRES T
+Financial Services,Insurance & Risk Management,1,9-12,OT
+Financial Services,Personal Finance,1,9-12,OT
+Financial Services,Real Estate,1,9-12,OT
+Financial Services,Securities & Investments,1,9-12,OT
+Healthcare & Human Services,Community Service Project,1-3,9-12,PJA PRES
+Healthcare & Human Services,Healthcare Administration,1,9-12,OT
+"Hospitality, Events & Tourism",Event Planning,1-3,9-12,PRES
+"Hospitality, Events & Tourism",Hospitality & Event Management,1-3,9-12,OT PRES RP
+"Hospitality, Events & Tourism",Sports & Entertainment Management,1-3,9-12,OT PRES RP
+Management & Entrepreneurship,Business Ethics,1-3,9-12,OT PJA PRES T
+Management & Entrepreneurship,Business Management,1-3,9-12,OT PRES RP
+Management & Entrepreneurship,Business Plan,1-3,9-12,PJA PRES
+Management & Entrepreneurship,Computer Applications,1,9-12,PROD
+Management & Entrepreneurship,Entrepreneurship,1-3,9-12,OT PRES RP
+Management & Entrepreneurship,Future Business Leader,1,9-12,OT PJA PRES I
+Management & Entrepreneurship,Human Resource Management,1,9-12,OT
+Management & Entrepreneurship,International Business,1-3,9-12,OT PRES RP
+Management & Entrepreneurship,Introduction to Business Concepts,1,9-10,OT
+Management & Entrepreneurship,Introduction to Business Procedures,1,9-10,OT
+Management & Entrepreneurship,Local Chapter Annual Business Report,1-3,9-12,PJA PRES
+Management & Entrepreneurship,Organizational Leadership,1,9-12,OT
+Management & Entrepreneurship,Project Management,1,9-12,OT
+Marketing & Sales,Advertising,1,9-12,OT
+Marketing & Sales,Business Communication,1,9-12,OT
+Marketing & Sales,Customer Service,1,9-12,OT PRES RP
+Marketing & Sales,Impromptu Speaking,1,9-12,PRES S
+Marketing & Sales,Introduction to Business Communication,1,9-10,OT
+Marketing & Sales,Introduction to Business Presentation,1-3,9-10,PRES T
+Marketing & Sales,Introduction to Marketing Concepts,1,9-10,OT
+Marketing & Sales,Introduction to Public Speaking,1,9-10,PRES T S
+Marketing & Sales,Introduction to Retail & Merchandising,1,9-10,OT
+Marketing & Sales,Introduction to Social Media Strategy,1-3,9-10,PRES T
+Marketing & Sales,Marketing,1-3,9-12,OT PRES RP
+Marketing & Sales,Public Speaking,1,9-12,PRES T S
+Marketing & Sales,Retail Management,1,9-12,OT
+Marketing & Sales,Sales Presentation,1-3,9-12,PRES
+Marketing & Sales,Social Media Strategies,1-3,9-12,PRES T
+Public Service & Safety,Business Law,1,9-12,OT
+Public Service & Safety,Introduction to Parliamentary Procedure,1,9-10,OT
+Public Service & Safety,Parliamentary Procedure,4-5,9-12,OT PRES RP
+Public Service & Safety,Public Administration & Management,1,9-12,OT
+Supply Chain & Transportation,Introduction to Supply Chain Management,1,9-10,OT
+Supply Chain & Transportation,Supply Chain Management,1-3,9-12,PRES T
+FBLA,Introduction to FBLA,1,9-10,OT
