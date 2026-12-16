@@ -176,7 +176,7 @@ const why = [
   { icon: "handshake", t: "Meet local talent", d: "See the next generation up close and connect with other professionals on your panel." },
   { icon: "heart-handshake", t: "Give back", d: "Support Pewaukee students and FBLA chapters across Region 7." },
 ];
-export const judgeMeta = { file: "judge.html", title: "Judge at the Region 7 FBLA conference in Pewaukee", description: "Business professionals and community members can sign up to judge FBLA competitive events at the Region 7 Leadership Conference." };
+export const judgeMeta = { file: "judge.html", title: "Judge at the Region 7 FBLA Leadership Conference", description: "Business professionals and community members can sign up to judge FBLA competitive events at the Region 7 Leadership Conference." };
 export function Judge() {
   const c = conf();
   return (

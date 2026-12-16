@@ -7,7 +7,7 @@ import { CtaBand, EventCard, EventFilters, Footer, Head, Header, href, Intro } f
 
 export const meta = {
   file: "compete.html",
-  title: "Compete · 28 FBLA business events for Pewaukee students",
+  title: `Compete · ${allEvents.length} FBLA business events for Pewaukee students`,
   description: `Browse the ${allEvents.length} FBLA events Pewaukee members compete in, and the route from the regional conference to State and nationals.`,
 };
 
