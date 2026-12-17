@@ -198,7 +198,7 @@ export function Judge() {
               {why.map((w) => (
                 <article key={w.t} className="vcard reveal">
                   <span className="vcard__ic"><Icon name={w.icon} size={34} /></span>
-                  <h3>{w.t}</h3>
+                  <h2>{w.t}</h2>
                   <p>{w.d}</p>
                 </article>
               ))}
@@ -208,7 +208,7 @@ export function Judge() {
 
         <section className="band" id="signup">
           <div className="wrap">
-            <Head kicker="Takes two minutes" title={c.us ? "Sign up to judge" : "Join the judge list"} lead={c.us ? "An advisor will email your event, arrival time and rubric before the conference." : `We'll share your details with ${c.hostSchool}'s judging team if you'd like to judge this year, and keep you on our list for the years we host.`} />
+            <Head kicker="Takes two minutes" title={c.us ? "Sign up to judge" : "Join the judge list"} lead={c.us ? "An advisor will email your event, arrival time and rubric before the conference." : `Your details go to the Pewaukee FBLA advisors. They'll be in touch about judging this year at ${c.hostSchool}, and keep you on the list for the years Pewaukee hosts.`} />
             <div className="form-card form-card--wide reveal">
               <Form id="judge-form" kind="judge" button={c.us ? "Sign up to judge" : "Join the judge list"} sent={c.us ? "Thank you! An advisor will email your event assignment and arrival time." : "Thank you! You're on our judge list. An advisor will be in touch."}>
                 <Field name="name" label="Full name" auto="name" />

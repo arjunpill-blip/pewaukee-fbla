@@ -16,6 +16,8 @@ export const site = {
   address: { street: "Lake Street", town: "Pewaukee, Wisconsin" },
   mapsUrl: "https://www.openstreetmap.org/search?query=Pewaukee%20High%20School%20Lake%20Street%20Pewaukee",
   email: "prelsha@pewaukeeschools.org",
+  /** The site's public address, ending in "/". Change this if the site moves (e.g. to pewaukeefbla.org). */
+  url: "https://arjunpill-blip.github.io/pewaukee-fbla/",
   instagram: { handle: "@pewaukee.fbla", url: "https://www.instagram.com/pewaukee.fbla/" },
   fblaUrl: "https://www.fbla.org/",
 

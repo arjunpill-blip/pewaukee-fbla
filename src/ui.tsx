@@ -22,7 +22,7 @@ export function Header({ page }: { page: PageId }) {
     <header className="hdr">
       <a className="skip" href="#main">Skip to content</a>
       <div className="wrap hdr__bar">
-        <a className="brand" href={href.home} aria-label="Pewaukee FBLA home">
+        <a className="brand" href={href.home}>
           <img className="brand__logo" src="images/pewaukee-p.png" alt="" width="36" height="45" />
           <span className="brand__txt"><b>Pewaukee FBLA</b><small>Pirates · {site.org}</small></span>
         </a>
@@ -58,9 +58,9 @@ export function Footer() {
             </div>
           </div>
           <nav className="ftr__cols" aria-label="Footer">
-            <div><h3>Chapter</h3><a href={href.about}>About us</a><a href={href.join}>Join</a><a href={href.contact}>Contact</a></div>
-            <div><h3>Compete</h3><a href={`${href.compete}#route`}>Route to nationals</a><a href={`${href.compete}#events`}>All {allEvents.length} events</a></div>
-            <div><h3>Conference</h3><a href={href.rlc}>Region 7 RLC</a><a href={href.judge}>Judge at RLC</a><a href={`${href.rlc}#where`}>Getting there</a></div>
+            <div><h2>Chapter</h2><a href={href.about}>About us</a><a href={href.join}>Join</a><a href={href.contact}>Contact</a></div>
+            <div><h2>Compete</h2><a href={`${href.compete}#route`}>Route to nationals</a><a href={`${href.compete}#events`}>All {allEvents.length} events</a></div>
+            <div><h2>Conference</h2><a href={href.rlc}>Region 7 RLC</a><a href={href.judge}>Judge at RLC</a><a href={`${href.rlc}#where`}>Getting there</a></div>
           </nav>
         </div>
         <div className="wrap ftr__legal">
