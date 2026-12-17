@@ -123,6 +123,20 @@
   d.querySelectorAll('form[data-form]').forEach((form) => {
     const status = form.querySelector('.form__status');
     const say = (kind, text) => { status.dataset.kind = kind; status.textContent = text; };
+    /* success: a message-in-a-bottle card with a wax seal (built with DOM calls, so the text stays plain text) */
+    const BOTTLE = '<svg class="sent__art" viewBox="0 0 160 120" aria-hidden="true"><g class="sent__waves" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"><path d="M-40 92q10-8 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0"/><path d="M-30 104q10-8 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0" opacity=".45"/></g><g class="sent__bottle"><g transform="rotate(-24 80 62)"><rect x="44" y="44" width="64" height="34" rx="16" fill="#d7efe4" stroke="#111" stroke-width="3"/><path d="M108 52h12v18h-12z" fill="#d7efe4" stroke="#111" stroke-width="3" stroke-linejoin="round"/><rect x="120" y="54" width="10" height="14" rx="3" fill="#b07a45" stroke="#111" stroke-width="3"/><rect x="56" y="52" width="40" height="18" rx="5" fill="#f7ecd3" stroke="#111" stroke-width="2.5"/><path d="M62 58h28M62 64h20" stroke="#C8102E" stroke-width="2.5" stroke-linecap="round"/><path d="M50 50q6-4 14-3" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".9"/></g></g></svg>';
+    const SEAL = '<svg class="sent__seal" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4l8 9 12-4 3 12 12 3-4 12 9 8-9 8 4 12-12 3-3 12-12-4-8 9-8-9-12 4-3-12-12-3 4-12-9-8 9-8-4-12 12-3 3-12 12 4z" fill="#C8102E" stroke="#8a0a1f" stroke-width="2.5"/><circle cx="50" cy="50" r="29" fill="none" stroke="#ff9aa6" stroke-width="2" stroke-dasharray="3 4"/><text x="50" y="57" text-anchor="middle" font-family="Big Shoulders Display, Archivo, sans-serif" font-weight="900" font-size="22" letter-spacing="1" fill="#fff">SENT</text></svg>';
+    const celebrate = (text) => {
+      status.dataset.kind = 'sent'; status.textContent = '';
+      const card = d.createElement('div'); card.className = 'sent';
+      card.insertAdjacentHTML('beforeend', BOTTLE + SEAL);
+      const words = d.createElement('div'); words.className = 'sent__words';
+      [['sent__kicker', form.dataset.sentKicker], ['sent__title', form.dataset.sentTitle], ['sent__body', text]].forEach(([c, t]) => {
+        if (!t) return; const p = d.createElement('p'); p.className = c; p.textContent = t; words.appendChild(p);
+      });
+      card.appendChild(words); status.appendChild(card);
+      if (!still && status.getBoundingClientRect().bottom > innerHeight) status.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       form.querySelectorAll('.field__err').forEach((x) => x.remove());
@@ -153,7 +167,7 @@
         const res = await fetch(form.dataset.endpoint, { method: 'POST', body: data });
         const json = await res.json().catch(() => null);
         if (!json || json.status !== 'success') throw new Error('failed');
-        say('ok', form.dataset.sent); done();
+        celebrate(form.dataset.sent); done();
       } catch { say('err', 'That did not go through. Try again, or email ' + form.dataset.email + '.'); }
       finally { btn.disabled = false; }
     });

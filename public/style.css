@@ -500,6 +500,28 @@ main:not(:has(> .cta:last-child)) + .ftr .ftr__wave { background: var(--white); 
 .form__status:empty { display: none; }
 .form__status { padding: 16px 18px; border-radius: 14px; font-weight: 700; }
 .form__status[data-kind="ok"] { background: #e8f6ec; border: 2px solid #2f8f4e; color: #1d5e33; }
+/* success: message-in-a-bottle card with a wax seal */
+.form__status[data-kind="sent"] { padding: 8px 0 0; border-radius: 0; font-weight: 400; }
+.sent { position: relative; display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; gap: 18px; padding: 22px 64px 22px 18px; background: #f7ecd3; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 6px 6px 0 var(--ink); transform: rotate(-.6deg); animation: sent-in .55s var(--ease) backwards, sent-thud .35s .62s ease-out; }
+.sent::before { content: ""; position: absolute; inset: 7px; border: 2px dashed rgba(17, 17, 17, .22); border-radius: 12px; pointer-events: none; }
+.sent__art { width: 150px; height: auto; overflow: hidden; }
+.sent__waves { animation: sent-waves 2.4s linear infinite; }
+.sent__bottle { transform-box: fill-box; transform-origin: 50% 70%; animation: sent-bob 2.6s ease-in-out infinite; }
+.sent__words { position: relative; min-width: 0; }
+.sent__kicker { margin: 0; font: 800 12.5px/1.2 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--gold-deep); }
+.sent__title { margin: 4px 0 6px; font: 900 clamp(26px, 3.4vw, 36px)/1 var(--display); font-stretch: 112%; text-transform: uppercase; color: var(--red); text-shadow: 2px 2px 0 rgba(17, 17, 17, .12); }
+.sent__body { margin: 0; font-size: 16px; line-height: 1.45; font-weight: 600; color: var(--ink); }
+.sent__seal { position: absolute; top: -26px; right: -18px; width: 92px; height: 92px; filter: drop-shadow(3px 3px 0 rgba(17, 17, 17, .35)); animation: sent-stamp .5s .2s cubic-bezier(.2, 1.6, .4, 1) backwards; transform: rotate(-14deg); }
+@keyframes sent-in { from { opacity: 0; transform: translateY(16px) rotate(-.6deg) scale(.97); } }
+@keyframes sent-thud { 30% { transform: rotate(-.6deg) translateY(3px); } }
+@keyframes sent-stamp { from { opacity: 0; transform: rotate(-40deg) scale(2.6); } 70% { opacity: 1; } }
+@keyframes sent-bob { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-7px) rotate(5deg); } }
+@keyframes sent-waves { to { transform: translateX(-40px); } }
+@media (max-width: 560px) {
+  .sent { grid-template-columns: minmax(0, 1fr); justify-items: start; padding: 18px 18px 20px; }
+  .sent__art { width: 120px; }
+  .sent__seal { width: 72px; height: 72px; top: -18px; right: 4px; }
+}
 .form__status[data-kind="preview"] { background: #fff6e0; border: 2px solid var(--gold-deep); color: #6b4a07; }
 .form__status[data-kind="err"] { background: #fdecee; border: 2px solid var(--red); color: var(--red-deep); }
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }

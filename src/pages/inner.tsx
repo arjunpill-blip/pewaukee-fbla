@@ -155,7 +155,7 @@ export function Join() {
               <Head kicker="Takes a minute" title="Tell us you're interested" lead="An officer or advisor will email you the next meeting date. Nothing is owed until you register." />
             </div>
             <div className="form-card reveal">
-              <Form id="join-form" kind="join" button="Join the crew" sent="You're on the list! An officer will email you the next meeting date.">
+              <Form id="join-form" kind="join" button="Join the crew" sentKicker="You're on the list" sentTitle="Welcome aboard, Pirate!" sent="An officer will email you the date of the next meeting.">
                 <Field name="name" label="Full name" auto="name" />
                 <Field name="email" label="School email" type="email" auto="email" />
                 <Pick name="grade" label="Grade" options={["9", "10", "11", "12"]} />
@@ -210,7 +210,7 @@ export function Judge() {
           <div className="wrap">
             <Head kicker="Takes two minutes" title={c.us ? "Sign up to judge" : "Join the judge list"} lead={c.us ? "An advisor will email your event, arrival time and rubric before the conference." : "Your details go to the Pewaukee FBLA advisors. They'll be in touch about judging this year, and keep you on the list for the years Pewaukee hosts."} />
             <div className="form-card form-card--wide reveal">
-              <Form id="judge-form" kind="judge" button={c.us ? "Sign up to judge" : "Join the judge list"} sent={c.us ? "Thank you! An advisor will email your event assignment and arrival time." : "Thank you! You're on our judge list. An advisor will be in touch."}>
+              <Form id="judge-form" kind="judge" button={c.us ? "Sign up to judge" : "Join the judge list"} sentKicker={c.us ? "Judge sign-up" : "Judge list"} sentTitle="You're signed on!" sent={c.us ? "Thank you! An advisor will email your event assignment and arrival time." : "Thank you! An advisor will be in touch about judging."}>
                 <Field name="name" label="Full name" auto="name" />
                 <Field name="email" label="Email" type="email" auto="email" />
                 <Field name="profession" label="Profession or job title" auto="organization-title" />
@@ -243,7 +243,7 @@ export function Contact() {
               <a className="ccard reveal" href={site.mapsUrl}><Icon name="map-pin" size={28} /><b>Visit</b><span>{site.school}, {site.address.street}</span></a>
             </div>
             <div className="form-card reveal">
-              <Form id="contact-form" kind="contact" button="Send message" sent="Message sent! An advisor will reply by email within a few school days.">
+              <Form id="contact-form" kind="contact" button="Send message" sentKicker="Message sent" sentTitle="Your bottle is afloat!" sent="An advisor will reply by email within a few school days.">
                 <Field name="name" label="Full name" auto="name" />
                 <Field name="email" label="Email" type="email" auto="email" />
                 <Pick name="role" label="I am a" full options={["Student", "Parent or family", "Judge or volunteer", "Business or sponsor", "Another FBLA chapter", "Other"]} />

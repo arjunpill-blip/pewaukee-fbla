@@ -207,9 +207,10 @@ export function CtaBand({ title, text, children }: { title: string; text: string
 
 /* ---------- forms ---------- */
 
-export function Form({ id, kind, button, sent, children }: { id: string; kind: "join" | "judge" | "contact"; button: string; sent: string; children: ReactNode }) {
+/** sentTitle/sentKicker headline the success card ("Welcome aboard, Pirate!"); sent is the line under it. */
+export function Form({ id, kind, button, sent, sentTitle, sentKicker, children }: { id: string; kind: "join" | "judge" | "contact"; button: string; sent: string; sentTitle: string; sentKicker: string; children: ReactNode }) {
   return (
-    <form className="form" id={id} data-form={kind} data-endpoint={site.formEndpoint} data-sent={sent} data-email={site.email} noValidate>
+    <form className="form" id={id} data-form={kind} data-endpoint={site.formEndpoint} data-sent={sent} data-sent-title={sentTitle} data-sent-kicker={sentKicker} data-email={site.email} noValidate>
       <div className="hp" aria-hidden="true"><label htmlFor={`${id}-w`}>Website</label><input id={`${id}-w`} name="website" tabIndex={-1} autoComplete="off" /></div>
       {children}
       <div className="form__foot">
