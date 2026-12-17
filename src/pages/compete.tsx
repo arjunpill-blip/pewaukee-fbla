@@ -3,7 +3,7 @@ import { EVENTS_SEASON } from "../content/events";
 import { PodiumArt, WaveEdge } from "../art";
 import { Voyage } from "../voyage";
 import { Icon } from "../icons";
-import { CtaBand, EventCard, EventFilters, Footer, Head, Header, href, Intro } from "../ui";
+import { CtaBand, EventCard, EventFilters, Footer, Head, Header, href, Intro, Pennant } from "../ui";
 
 export const meta = {
   file: "compete.html",
@@ -28,7 +28,7 @@ export default function Compete() {
           <div className="hero__dots" aria-hidden="true"></div>
           <div className="wrap hero__grid">
             <div className="hero__text">
-              <p className="badge"><Icon name="trophy" size={18} /> FBLA competitive events</p>
+              <Pennant icon="trophy">FBLA competitive events</Pennant>
               <h1 className="hero__h1 hero__h1--md">Compete in <span className="num">{allEvents.length}</span> business events</h1>
               <p className="hero__lead">Pick one, prepare it with an advisor, and present to professional judges. The best finishers at Regionals sail on to State and nationals.</p>
               <div className="hero__btns">

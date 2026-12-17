@@ -3,7 +3,7 @@ import { FORMATS } from "../content/events";
 import { BuoyArt, HelmArt, PodiumArt, ShipHero, WaveEdge } from "../art";
 import { seasonStops, Voyage } from "../voyage";
 import { Icon } from "../icons";
-import { CtaBand, DateText, Footer, Intro, Head, Header, Marquee, Pass, Stats, href } from "../ui";
+import { CtaBand, DateText, Footer, Intro, Head, Header, Marquee, Pass, Pennant, Stats, href } from "../ui";
 import { conf } from "../content/conf";
 
 
@@ -24,7 +24,7 @@ export default function Home() {
           <div className="hero__dots" aria-hidden="true"></div>
           <div className="wrap hero__grid">
             <div className="hero__text">
-              <p className="badge"><Icon name="anchor" size={18} /> Home of the Pirates · {site.org}</p>
+              <Pennant icon="anchor">Home of the Pirates · {site.org}</Pennant>
               <h1 className="hero__h1">
                 <span className="hero__line">Pewaukee</span>
                 <span className="hero__line hero__line--outline">FBLA</span>

@@ -282,3 +282,13 @@ export function DateText({ className = "", fallback, withTime }: { className?: s
   const text = c.dateText ? (withTime && c.timeText ? `${c.dateText}, ${c.timeText}` : c.dateText) : fallback;
   return <span className={className} data-until={c.until || undefined} data-after={fallback}>{text}</span>;
 }
+
+/** Hero label as a swallowtail pennant raised on a little mast (replaces the old pill badge). */
+export function Pennant({ icon, children }: { icon: string; children: ReactNode }) {
+  return (
+    <p className="pennant">
+      <span className="pennant__pole" aria-hidden="true" />
+      <span className="pennant__wrap"><span className="pennant__flag"><Icon name={icon} size={18} /><span>{children}</span></span></span>
+    </p>
+  );
+}

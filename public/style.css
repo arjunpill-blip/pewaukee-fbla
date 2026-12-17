@@ -96,8 +96,20 @@ button { font: inherit; color: inherit; }
 .hero__dots { position: absolute; inset: 0; z-index: -1; background-image: radial-gradient(rgba(255,255,255,.14) 1.4px, transparent 1.6px); background-size: 26px 26px; mask-image: linear-gradient(180deg, #000 30%, transparent 95%); }
 .hero__dots--red { background-image: radial-gradient(rgba(200,16,46,.35) 1.4px, transparent 1.6px); }
 .hero__grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
-.badge { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: rgba(0,0,0,.22); border: 1px solid rgba(255,255,255,.28); font-weight: 600; font-size: 14px; }
-.badge--gold { background: rgba(242,179,61,.14); border-color: rgba(242,179,61,.55); color: var(--gold); }
+/* hero pennant: a gold swallowtail flag raised on a little mast */
+.pennant { display: inline-flex; align-items: flex-start; max-width: 100%; margin: 0 0 6px; padding-top: 10px; }
+.pennant__pole { position: relative; flex: none; width: 5px; height: 62px; border-radius: 3px; background: var(--paper); box-shadow: 2px 2px 0 var(--ink); }
+.pennant__pole::before { content: ""; position: absolute; left: 50%; top: -10px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--gold); border: 2px solid var(--ink); }
+.pennant__wrap { flex: 0 1 auto; min-width: 0; filter: drop-shadow(4px 4px 0 var(--ink)); transform-origin: 0 50%; animation: pn-raise .9s .25s var(--ease) backwards, pn-flutter 2.8s 1.15s ease-in-out infinite; }
+.pennant__flag { position: relative; display: inline-flex; align-items: center; gap: 9px; padding: 10px 42px 10px 16px; background: var(--gold); color: var(--ink); font: 800 17px/1.15 var(--num); letter-spacing: .05em; text-transform: uppercase; clip-path: polygon(0 0, 100% 0, calc(100% - 22px) 50%, 100% 100%, 0 100%); overflow: hidden; }
+.pennant__flag .icon { flex: none; color: var(--red); }
+.pennant__flag::before { content: ""; position: absolute; inset: 4px 30px 4px 4px; border-top: 1.5px dashed rgba(17, 17, 17, .38); border-bottom: 1.5px dashed rgba(17, 17, 17, .38); pointer-events: none; }
+.pennant__flag::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 45%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .6), transparent); animation: pn-sheen 5s 2.2s ease-in-out infinite; pointer-events: none; }
+@keyframes pn-raise { from { opacity: 0; transform: translateY(36px) scaleX(.5); } }
+@keyframes pn-flutter { 0%, 100% { transform: skewY(0) scaleX(1); } 30% { transform: skewY(-1.8deg) scaleX(.985); } 65% { transform: skewY(1.5deg) scaleX(1.01); } }
+@keyframes pn-sheen { 0%, 65% { left: -60%; } 100% { left: 130%; } }
+.intro-on:not(.intro-done) .pennant__wrap, .intro-on:not(.intro-done) .pennant__flag::after { animation-play-state: paused; }
+@media (max-width: 520px) { .pennant__flag { font-size: 15px; padding: 9px 36px 9px 13px; } .pennant__pole { height: 54px; } }
 .hero__text { container-type: inline-size; }
 .hero__h1 { margin-top: 22px; font: 900 min(14cqi, 116px)/.88 var(--display); font-stretch: 118%; letter-spacing: -.03em; text-transform: uppercase; }
 .hero__line { display: block; }

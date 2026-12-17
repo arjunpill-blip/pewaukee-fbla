@@ -3,7 +3,7 @@ import { achievements, advisors, allEvents, mission, officers, rlc, site, values
 import { BuoyArt, ClipboardArt, HelmArt, LostCompass, ShipHero, WaveEdge } from "../art";
 import { Icon } from "../icons";
 import { conf } from "../content/conf";
-import { CtaBand, EventPicker, Field, Footer, Form, Head, Header, Intro, Pick, href } from "../ui";
+import { CtaBand, EventPicker, Field, Footer, Form, Head, Header, Intro, Pennant, Pick, href } from "../ui";
 
 const valueIcon: Record<string, string> = { Excellence: "award", Leadership: "ship-wheel", Service: "life-buoy" };
 const initials = (n: string) => n.split(" ").map((p) => p[0]).join("");
@@ -16,7 +16,7 @@ function SubHero({ badge, icon, title, lead, art, tone = "red", children }: {
       <div className={`hero__dots ${tone === "ink" ? "hero__dots--red" : ""}`} aria-hidden="true"></div>
       <div className="wrap hero__grid">
         <div className="hero__text">
-          <p className={`badge ${tone === "ink" ? "badge--gold" : ""}`}><Icon name={icon} size={18} /> {badge}</p>
+          <Pennant icon={icon}>{badge}</Pennant>
           <h1 className="hero__h1 hero__h1--md">{title}</h1>
           <p className="hero__lead">{lead}</p>
           {children && <div className="hero__btns">{children}</div>}
@@ -278,7 +278,7 @@ export function NotFound() {
           <div className="hero__dots" aria-hidden="true"></div>
           <div className="wrap hero__grid">
             <div className="hero__text">
-              <p className="badge"><Icon name="compass" size={18} /> Error 404</p>
+              <Pennant icon="compass">Error 404</Pennant>
               <h1 className="hero__h1 hero__h1--md">Lost at sea</h1>
               <p className="hero__lead">That page isn't on the map. It may have moved when we rebuilt the site.</p>
               <div className="hero__btns">
