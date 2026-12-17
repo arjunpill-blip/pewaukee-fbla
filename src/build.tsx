@@ -3,7 +3,8 @@
  *   pnpm build        → dist/ (deploy this folder: GitHub Pages, Netlify, anywhere static)
  * Content lives in src/content/site.ts; edit it and rebuild.
  */
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { ReactElement } from "react";
@@ -11,6 +12,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { applySheet } from "./sheet";
 import { conf } from "./content/conf";
 import { voyage } from "./content/voyage";
+
+/* Cache-busting: each page links style.css?v=<hash of its contents>, so after an update
+   browsers fetch the new file at once instead of pairing new pages with an old cached one. */
+const ver = (f: string) => createHash("sha1").update(readFileSync(new URL(`../public/${f}`, import.meta.url))).digest("hex").slice(0, 8);
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "dist");
@@ -47,13 +52,13 @@ function doc(m: Meta, body: string) {
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script>/* preload the main font when served over http(s); browsers refuse font preloads from a file opened off disk */
 if (/^https?:$/.test(location.protocol)) { var l = document.createElement("link"); l.rel = "preload"; l.as = "font"; l.type = "font/woff2"; l.href = "fonts/archivo.woff2"; l.crossOrigin = ""; document.head.appendChild(l); }</script>
-<link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="fonts.css?v=${ver("fonts.css")}">
+<link rel="stylesheet" href="style.css?v=${ver("style.css")}">
 <script>/* first visit this session, motion allowed: play the ship intro */try{if(!sessionStorage.getItem('fbla-intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('intro-on')}catch(e){}</script>
 </head>
 <body>
 ${body}
-<script src="main.js" defer></script>
+<script src="main.js?v=${ver("main.js")}" defer></script>
 </body>
 </html>
 `;
