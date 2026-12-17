@@ -1,6 +1,8 @@
 # Updating the site from the chapter Google Sheet
 
-Officers update the yearly facts in a Google Sheet; no code needed. The site reads the Sheet
+Officers update the yearly facts in a Google Sheet; no code needed. Conference dates for coming years are also
+built into the site (`seasons` in src/content/site.ts, kept up to date by the monthly check in MAINTENANCE.md),
+so the Sheet is only needed for things like officers, meetings and dues, or to correct a date. The site reads the Sheet
 every morning and rebuilds itself. If the Sheet is ever unreachable, the site keeps the last
 values in `src/content/site.ts`, so it never breaks.
 
@@ -40,3 +42,7 @@ a start, State before Regionals, or dates from a season that's already over.
 
 To preview the map at any moment of the season, add `?voyage-now=2027-04-05T10:00` to the page
 address (works on the live site and on a file opened from disk).
+
+**Important:** fill in `school_year` (e.g. 2027-28). The Sheet's conference dates only count when it
+matches the school year the site is in, so last year's Sheet can't drag the site back after August 1.
+Blank cells never erase dates the site already knows.

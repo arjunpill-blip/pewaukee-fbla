@@ -8,8 +8,8 @@ export const meta = (() => {
   const c = conf();
   return {
     file: "rlc.html",
-    title: `Region 7 FBLA Leadership Conference · ${c.us ? "Hosted by Pewaukee FBLA" : `At ${c.hostSchool}`}`,
-    description: `The Region 7 FBLA Leadership Conference, ${c.us ? `hosted by Pewaukee FBLA at ${site.school}` : `hosted this year by ${c.hostSchool} in ${c.hostCity}`}: judged competitive events and workshops for FBLA members across the region.`,
+    title: `Region 7 FBLA Leadership Conference · ${c.us ? "Hosted by Pewaukee FBLA" : (c.known ? `At ${c.hostSchool}` : "Host to be announced")}`,
+    description: `The Region 7 FBLA Leadership Conference, ${c.us ? `hosted by Pewaukee FBLA at ${site.school}` : c.known ? `hosted this year by ${c.at}` : "with this year's host school to be announced"}: judged competitive events and workshops for FBLA members across the region.`,
   };
 })();
 
@@ -44,7 +44,7 @@ export default function Rlc() {
               <p className="hero__lead">
                 {c.us
                   ? `A full day of judged competitive events${c.workshopCount ? ` and ${c.workshopCount} hands-on workshops` : ""} for FBLA members from across the region, at ${site.school}.`
-                  : `This year the regional conference is at ${c.hostSchool} in ${c.hostCity}. Pewaukee members compete in judged events and pick up skills in workshops alongside chapters from across Region 7.`}
+                  : `This year the regional conference is at ${c.at}. Pewaukee members compete in judged events and pick up skills in workshops alongside chapters from across Region 7.`}
               </p>
               <ul className="facts">
                 <li><Icon name="calendar" size={20} /><span><b><DateText fallback="Date coming soon" /></b>{c.dateText ? (c.timeText ?? "Start time coming soon") : "Posted here and on Instagram once it's set"}</span></li>
@@ -55,7 +55,7 @@ export default function Rlc() {
                   ? <a className="btn btn--red btn--lg" href={href.judge}>Volunteer to judge <Icon name="arrow-right" size={20} /></a>
                   : <a className="btn btn--red btn--lg" href={href.compete}>Pick your event <Icon name="arrow-right" size={20} /></a>}
                 {rlc.registrationUrl && <a className="btn btn--ghost btn--lg" href={rlc.registrationUrl}>Registration</a>}
-                <a className="btn btn--ghost btn--lg" href={c.mapsUrl}><Icon name="map-pin" size={20} /> Directions</a>
+                {c.mapsUrl && <a className="btn btn--ghost btn--lg" href={c.mapsUrl}><Icon name="map-pin" size={20} /> Directions</a>}
               </div>
             </div>
             <div className="hero__art hero__art--pass"><Pass big /></div>
@@ -84,7 +84,7 @@ export default function Rlc() {
         ) : (
           <section className="band" id="workshops">
             <div className="wrap">
-              <Head kicker={`From ${rlc.ourWorkshops.year}`} title="The workshops we ran when we hosted" lead={`This year's workshop list comes from ${c.hostSchool} and will be posted here once it's shared. Here's the program Pewaukee FBLA put on in ${rlc.ourWorkshops.year}.`} center />
+              <Head kicker={`From ${rlc.ourWorkshops.year}`} title="The workshops we ran when we hosted" lead={`This year's workshop list comes from ${c.the} and will be posted here once it's shared. Here's the program Pewaukee FBLA put on in ${rlc.ourWorkshops.year}.`} center />
               <Tracks tracks={rlc.ourWorkshops.tracks} />
             </div>
           </section>
@@ -101,7 +101,7 @@ export default function Rlc() {
                 </>
               ) : (
                 <>
-                  <Head light kicker="Judging" title="Want to judge?" lead={`This year's judges are organized by ${c.hostSchool}. Leave your name with us and we'll pass it on, and keep you in mind for the next conference Pewaukee hosts.`} />
+                  <Head light kicker="Judging" title="Want to judge?" lead={`This year's judges are organized by ${c.the}. Leave your name with us: the Pewaukee advisors will be in touch, and keep you in mind for the next conference Pewaukee hosts.`} />
                   <div className="btn-row reveal"><a className="btn btn--white btn--lg" href={href.judge}>Join the judge list <Icon name="arrow-right" size={20} /></a></div>
                 </>
               )}
@@ -116,13 +116,13 @@ export default function Rlc() {
             <div className="split__text">
               <Head kicker="Getting there" title="Where and when" />
               <ul className="info reveal">
-                <li><Icon name="school" /><div><b>Venue</b><span>{c.us ? `${site.school}, ${site.address.street}, Pewaukee` : `${c.hostSchool}, ${c.hostCity}`}</span></div></li>
+                <li><Icon name="school" /><div><b>Venue</b><span>{c.us ? `${site.school}, ${site.address.street}, Pewaukee` : c.known ? `${c.hostSchool}${c.hostCity ? `, ${c.hostCity}` : ""}` : "To be announced"}</span></div></li>
                 <li><Icon name="calendar" /><div><b>This year</b><DateText withTime fallback="Date coming soon. It will appear here and on Instagram." /></div></li>
                 <li><Icon name="clock" /><div><b>Last time</b><span>{past.date} at {past.host}{past.start ? `, starting at ${past.start}` : ""}</span></div></li>
                 <li><Icon name="users" /><div><b>Registration</b><span>{rlc.registrationUrl ? <a href={rlc.registrationUrl}>Register here</a> : "Chapters register through their FBLA advisors."}</span></div></li>
               </ul>
               <div className="btn-row reveal">
-                <a className="btn btn--ink" href={c.mapsUrl}><Icon name="map-pin" size={18} /> Open the map</a>
+                {c.mapsUrl && <a className="btn btn--ink" href={c.mapsUrl}><Icon name="map-pin" size={18} /> Open the map</a>}
                 <a className="btn btn--line" href={href.contact}>Ask the advisors</a>
               </div>
             </div>

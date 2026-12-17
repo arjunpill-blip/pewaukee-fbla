@@ -101,7 +101,7 @@ export default function Home() {
             <div className="split__text">
               <Head light kicker={c.us ? "We host it" : `${site.schoolYear} conference`} title="Region 7 Leadership Conference" lead={c.us
                 ? `Chapters from across the region come to ${site.school} for a full day of judged events${c.workshopCount ? ` and ${c.workshopCount} hands-on workshops` : ""}.`
-                : `This year ${c.hostSchool} hosts. Pewaukee members compete in judged events and pick up new skills in workshops.`} />
+                : c.known ? `This year ${c.hostSchool} hosts. Pewaukee members compete in judged events and pick up new skills in workshops.` : "This year's host school hasn't been announced yet. Pewaukee members compete in judged events and pick up new skills in workshops."} />
               <p className="conf-date reveal"><span>Date</span><DateText fallback="Coming soon: watch this page and Instagram" /></p>
               <div className="btn-row reveal">
                 <a className="btn btn--red btn--lg" href={href.rlc}>Conference details <Icon name="arrow-right" size={20} /></a>

@@ -7,6 +7,45 @@
  *  Anything set to null / [] / "" shows a tidy "coming soon" state instead of breaking.
  * ─────────────────────────────────────────────────────────────
  */
+import { central, endOfDay, fmt } from "./time";
+
+/*
+ * ── FBLA SEASONS ──────────────────────────────────────────────
+ * One entry per school year (August 1 to July 31). The site picks the current one from the
+ * date, so on August 1 everything (voyage map, countdowns, conference page) moves to the next
+ * season on its own. Add future seasons as soon as Wisconsin FBLA (wifbla.org) or FBLA
+ * (fbla.org/nlc) announce them. Dates are YYYY-MM-DD in Central time; "" means not announced
+ * yet, and the site says "coming soon" for it. Sources for what's below:
+ *   Regionals + State: Wisconsin FBLA calendar (updated 11/11/2026). Nationals: fbla.org.
+ */
+export type Season = {
+  year: string; // "2026-27"
+  regional: { host: string; city: string; hostedByUs: boolean; date: string; startTime: string; registrationUrl: string };
+  state: { city: string; venue: string; start: string; end: string; startTime: string };
+  national: { city: string; venue: string; start: string; end: string; startTime: string };
+};
+const R = (date: string, host = "", city = "", hostedByUs = false) => ({ host, city, hostedByUs, date, startTime: "", registrationUrl: "" });
+const L = (city: string, start: string, end: string, venue = "") => ({ city, venue, start, end, startTime: "" });
+export const seasons: Season[] = [
+  { year: "2026-27", regional: R("2027-02-06", "Menomonee Falls High School", "Menomonee Falls"), state: L("Green Bay", "2027-04-05", "2027-04-06", "KI Convention Center"), national: L("Columbus, Ohio", "2027-06-23", "2027-06-26") },
+  { year: "2027-28", regional: R("2028-02-05"), state: L("Green Bay", "2028-04-10", "2028-04-11"), national: L("Anaheim, California", "2028-06-23", "2028-06-26") },
+  { year: "2028-29", regional: R("2029-02-03"), state: L("Green Bay", "2029-04-09", "2029-04-10"), national: L("Indianapolis, Indiana", "2029-06-25", "2029-06-28") },
+];
+
+/** "Today" for the build. SITE_TODAY=2027-09-01 previews another day (used by tests and the yearly check). */
+export const TODAY = process.env.SITE_TODAY ? Date.parse(`${process.env.SITE_TODAY}T12:00:00-06:00`) : Date.now();
+/** The school year's first and last instants (Aug 1 00:00 to Jul 31 23:59:59, Central). */
+export const seasonSpan = (year: string) => { const y = Number(year.slice(0, 4)); return { start: central(`${y}-08-01`)!, end: endOfDay(`${y + 1}-07-31`)! }; };
+const schoolYearOf = (ms: number) => { const y = Number(fmt(ms, { year: "numeric" })), m = Number(fmt(ms, { month: "numeric" })); const s = m >= 8 ? y : y - 1; return `${s}-${String(s + 1).slice(2)}`; };
+/** The season the site is in today. Past the last entry, a blank season for the new school year ("coming soon"). */
+export const current: Season = (() => {
+  const want = schoolYearOf(TODAY);
+  const found = seasons.find((s) => s.year === want);
+  if (found) return JSON.parse(JSON.stringify(found));
+  return { year: want, regional: R(""), state: L("", "", ""), national: L("", "", "") };
+})();
+/** Whole school years since a start year, counting the current one (Mr. Prell since 2010 → 2026-27 is year 17). */
+export const yearsSince = (startYear: number) => Number(current.year.slice(0, 4)) - startYear + 1;
 
 export const site = {
   name: "Pewaukee FBLA",
@@ -30,7 +69,7 @@ export const site = {
   // e.g. "$20 for the year (covers national + state dues)"
   dues: null as null | string,
 
-  schoolYear: "2026-27",
+  schoolYear: current.year,
   credits: { builtBy: "VIAN Web Studio" },
 };
 
@@ -45,8 +84,10 @@ export const values = [
 
 export const advisors = [
   // photo: a file in public/images/ (square, about 480 px). Leave "" to show initials instead.
-  { name: "Shawn Prell", role: "Business Education Teacher", note: "Chapter advisor for 15 years", email: "prelsha@pewaukeeschools.org", photo: "images/advisor-prell.jpg" },
-  { name: "John Blechacz", role: "Business Education Teacher", note: "Chapter advisor", email: "", photo: "images/advisor-blechacz.jpg" },
+  // since: first school year as chapter advisor (e.g. 2010 = the 2010-11 year). The site counts the years itself.
+  // The old site said "15 years" in 2024-25, so 2010. Confirm with Mr. Prell.
+  { name: "Shawn Prell", role: "Business Education Teacher", since: 2010, note: "", email: "prelsha@pewaukeeschools.org", photo: "images/advisor-prell.jpg" },
+  { name: "John Blechacz", role: "Business Education Teacher", since: 0, note: "Chapter advisor", email: "", photo: "images/advisor-blechacz.jpg" },
 ];
 
 // Add the officer team here, e.g. { role: "President", name: "Jane Doe", grade: "12" }.
@@ -60,15 +101,13 @@ export const rlc = {
   name: "Region 7 Leadership Conference",
   short: "RLC",
 
-  // ── This school year's conference ─────────────────────────
-  hostedByUs: false, // true in years Pewaukee High School hosts
-  hostSchool: "Menomonee Falls High School",
-  hostCity: "Menomonee Falls",
-  // Date as YYYY-MM-DD and a start time like "8:00 AM". Empty = "date coming soon".
-  // Once the date has passed, the site stops showing it on its own.
-  date: "2027-02-06",
-  startTime: "",
-  registrationUrl: "", // link chapters use to register, if any
+  // ── This school year's conference: from `seasons` above (and the Sheet) ──
+  hostedByUs: current.regional.hostedByUs,
+  hostSchool: current.regional.host,
+  hostCity: current.regional.city,
+  date: current.regional.date,
+  startTime: current.regional.startTime,
+  registrationUrl: current.regional.registrationUrl,
   // This year's workshops, if the host publishes them (same shape as ourWorkshops.tracks).
   tracks: [] as { name: string; items: string[] }[],
   // e.g. { time: "8:00 AM", what: "Check-in and opening session" }
@@ -88,15 +127,8 @@ export const rlc = {
   },
 };
 
-/*
- * The rest of the FBLA season, for the live voyage map. Dates are YYYY-MM-DD, Central time.
- * Leave a date empty and the map says "date coming soon". Normally these come from the Sheet.
- * Wisconsin FBLA publishes them at wifbla.org; nationals at fbla.org/nlc.
- */
-export const season = {
-  state: { city: "Green Bay", venue: "KI Convention Center", start: "2027-04-05", end: "2027-04-06", startTime: "" },
-  national: { city: "Columbus, Ohio", venue: "", start: "2027-06-23", end: "2027-06-26", startTime: "" },
-};
+/** State and nationals for this school year: from `seasons` above (and the Sheet). */
+export const season = { state: current.state, national: current.national };
 
 // Competitive events live in ./events.ts (the official FBLA list for the year).
 export { allEvents } from "./events";

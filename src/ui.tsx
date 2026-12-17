@@ -121,7 +121,7 @@ export function Pass({ big }: { big?: boolean }) {
       <div className="pass__top">
         <span className="pass__tag">Region 7 · FBLA</span>
         <span className="pass__title">Leadership Conference</span>
-        <span className="pass__host">{c.us ? "Hosted by Pewaukee FBLA" : `Hosted by ${c.hostSchool}`}</span>
+        <span className="pass__host">{c.hostedBy}</span>
       </div>
       <div className="pass__body">
         <div><span className="pass__k">Date</span><DateText className="pass__v" fallback="Coming soon" /></div>

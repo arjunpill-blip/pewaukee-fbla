@@ -1,0 +1,22 @@
+name: Keep scheduled jobs alive
+# GitHub pauses scheduled workflows in a public repository after 60 days with no activity.
+# That would stop the daily rebuild (countdowns, Sheet updates) and the August reminder over a
+# quiet summer. A tiny dated commit on the 1st of every month keeps the repository active.
+on:
+  schedule:
+    - cron: "41 16 1 * *"   # 1st of each month, ~11 AM Central
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  keep-alive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          date -u +"%Y-%m-%d" > .github/last-keep-alive
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/last-keep-alive
+          git commit -m "Keep-alive $(date -u +%Y-%m-%d)" || exit 0
+          git push

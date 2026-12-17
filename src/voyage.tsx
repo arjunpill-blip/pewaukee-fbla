@@ -75,16 +75,18 @@ export function Voyage() {
   const v = voyage();
   const [reg, st, nat] = v.stops;
   const data = {
-    seasonStart: v.seasonStart, seasonEnd: v.seasonEnd,
-    stops: v.stops.map(({ title, line, when, start, day0, end, days }) => ({ title, line, when, start, day0, end, days })),
+    seasons: v.seasons.map((s) => ({
+      year: s.year, seasonStart: s.seasonStart, seasonEnd: s.seasonEnd,
+      stops: s.stops.map(({ title, place, line, when, start, day0, end, days }) => ({ title, place, line, when, start, day0, end, days })),
+    })),
     walk: WALK, focus: FOCUS,
   };
   // What a visitor without JavaScript sees: the next stop and its date.
-  const next = v.stops.find((s) => s.end != null && s.end > Date.now()) ?? reg;
-  const label = (x: number, y: number, s: typeof reg) => (
+  const next = v.stops.find((s) => s.end != null && s.end > v.today) ?? reg;
+  const label = (x: number, y: number, s: typeof reg, i: number) => (
     <g fontFamily="Archivo, sans-serif" fill={INK} textAnchor="middle">
       <text x={x} y={y} fontWeight="800" fontSize="24">{s.label}</text>
-      <text x={x} y={y + 22} fontSize="16">{s.place}</text>
+      <text x={x} y={y + 22} fontSize="16" className="vy-place" data-i={i}>{s.place}</text>
     </g>
   );
   return (
@@ -151,9 +153,9 @@ export function Voyage() {
               <path className="vy-flag" d="M1 -62h26l-7 8l7 8h-26z" fill={GOLD} stroke={INK} strokeWidth="1.5" />
               <path d="M0 -68l2.4 5h5.4l-4.4 3.4l1.7 5.4l-5.1-3.3l-5.1 3.3l1.7-5.4l-4.4-3.4h5.4z" fill={GOLD} stroke={INK} strokeWidth="1.2" />
             </g>
-            {label(300, 420, reg)}
-            {label(580, 92, st)}
-            {label(840, 418, nat)}
+            {label(300, 420, reg, 0)}
+            {label(580, 92, st, 1)}
+            {label(840, 418, nat, 2)}
             {/* route: faint dashes for what's ahead, solid red for the distance sailed */}
             {SEGS.map((d, i) => <path key={"s" + i} className="vy-seg" d={d} fill="none" stroke={INK} strokeWidth="3" strokeDasharray="10 12" opacity=".35" />)}
             {SEGS.map((d, i) => <path key={"t" + i} className="vy-trail" d={d} pathLength={1} fill="none" stroke={RED} strokeWidth="5" strokeLinecap="round" style={{ strokeDasharray: "0 2", visibility: "hidden" }} />)}

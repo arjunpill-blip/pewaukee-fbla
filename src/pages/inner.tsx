@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { achievements, advisors, allEvents, mission, officers, rlc, site, values } from "../content/site";
+import { achievements, advisors, allEvents, mission, officers, rlc, site, values, yearsSince } from "../content/site";
 import { BuoyArt, ClipboardArt, HelmArt, LostCompass, ShipHero, WaveEdge } from "../art";
 import { Icon } from "../icons";
 import { conf } from "../content/conf";
@@ -75,7 +75,7 @@ export function About() {
                   <div>
                     <h3>{a.name}</h3>
                     <p className="person__role">{a.role}</p>
-                    <p className="person__note"><Icon name="star" size={16} /> {a.note}</p>
+                    <p className="person__note"><Icon name="star" size={16} /> {a.since ? <>Chapter advisor for <span data-since={a.since}>{yearsSince(a.since)}</span> years</> : a.note}</p>
                     {a.email && <a className="more more--light" href={`mailto:${a.email}`}>Email {a.name.split(" ")[0] === "Shawn" ? "Mr. Prell" : a.name} <Icon name="arrow-right" size={18} /></a>}
                   </div>
                 </article>
@@ -184,10 +184,10 @@ export function Judge() {
       <Intro />
       <Header page="judge" />
       <main id="main">
-        <SubHero tone="ink" badge={c.us ? "Volunteers wanted" : `${site.schoolYear} · Hosted by ${c.hostSchool}`} icon="clipboard-check" title={<>Judge at the <span className="hl">conference</span></>}
+        <SubHero tone="ink" badge={c.us ? "Volunteers wanted" : c.known ? `${site.schoolYear} · Hosted by ${c.hostSchool}` : "Judges wanted"} icon="clipboard-check" title={<>Judge at the <span className="hl">conference</span></>}
           lead={c.us
             ? `Score up to three student events at the ${rlc.name}: presentations, speeches, interviews and role plays. No FBLA experience needed: every event comes with an official rubric.`
-            : `This year's conference is at ${c.hostSchool}, and their chapter organizes the judges. Join our judge list and we'll pass your name on, and call on you when Pewaukee hosts again.`}
+            : `This year's conference is at ${c.at}, and the host chapter organizes the judges. Join our judge list: the Pewaukee advisors will be in touch, and we'll call on you when Pewaukee hosts again.`}
           art={<ClipboardArt />}>
           <a className="btn btn--red btn--lg" href="#signup">{c.us ? "Sign up to judge" : "Join the judge list"} <Icon name="arrow-right" size={20} /></a>
         </SubHero>
@@ -208,7 +208,7 @@ export function Judge() {
 
         <section className="band" id="signup">
           <div className="wrap">
-            <Head kicker="Takes two minutes" title={c.us ? "Sign up to judge" : "Join the judge list"} lead={c.us ? "An advisor will email your event, arrival time and rubric before the conference." : `Your details go to the Pewaukee FBLA advisors. They'll be in touch about judging this year at ${c.hostSchool}, and keep you on the list for the years Pewaukee hosts.`} />
+            <Head kicker="Takes two minutes" title={c.us ? "Sign up to judge" : "Join the judge list"} lead={c.us ? "An advisor will email your event, arrival time and rubric before the conference." : "Your details go to the Pewaukee FBLA advisors. They'll be in touch about judging this year, and keep you on the list for the years Pewaukee hosts."} />
             <div className="form-card form-card--wide reveal">
               <Form id="judge-form" kind="judge" button={c.us ? "Sign up to judge" : "Join the judge list"} sent={c.us ? "Thank you! An advisor will email your event assignment and arrival time." : "Thank you! You're on our judge list. An advisor will be in touch."}>
                 <Field name="name" label="Full name" auto="name" />

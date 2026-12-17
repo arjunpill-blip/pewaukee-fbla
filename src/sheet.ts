@@ -55,20 +55,28 @@ export async function applySheet() {
   if (settings) {
     const kv = Object.fromEntries(settings.map(([k, v = ""]) => [k.toLowerCase(), v]));
     const has = (k: string) => k in kv;
-    if (has("school_year") && kv.school_year) site.schoolYear = kv.school_year;
-    if (has("conference_hosted_by_us")) rlc.hostedByUs = yes(kv.conference_hosted_by_us);
-    if (has("conference_host_school")) rlc.hostSchool = kv.conference_host_school || rlc.hostSchool;
-    if (has("conference_host_city")) rlc.hostCity = kv.conference_host_city || rlc.hostCity;
-    if (has("conference_date")) rlc.date = isoDate(kv.conference_date);
-    if (has("conference_start_time")) rlc.startTime = kv.conference_start_time;
-    if (has("conference_registration_link")) rlc.registrationUrl = kv.conference_registration_link;
-    for (const lvl of ["state", "national"] as const) {
-      const t = season[lvl];
-      if (has(`${lvl}_city`)) t.city = kv[`${lvl}_city`] || t.city;
-      if (has(`${lvl}_venue`)) t.venue = kv[`${lvl}_venue`];
-      if (has(`${lvl}_start_date`)) t.start = isoDate(kv[`${lvl}_start_date`]);
-      if (has(`${lvl}_end_date`)) t.end = isoDate(kv[`${lvl}_end_date`]);
-      if (has(`${lvl}_start_time`)) t.startTime = kv[`${lvl}_start_time`];
+    // Season facts (host, dates) only count when the Sheet is filled in for the season the site is in.
+    // After August 1 last year's Sheet would otherwise drag the site back a year; and a blank cell
+    // never erases a date that's already known (from `seasons` in site.ts).
+    const sheetYear = (kv.school_year || "").trim();
+    const val = (k: string) => (kv[k] ?? "").trim();
+    if (sheetYear && sheetYear !== site.schoolYear) {
+      console.warn(`warning: the Sheet's school_year is ${sheetYear} but the site is in ${site.schoolYear}, so its conference dates were skipped. Update the Settings tab for ${site.schoolYear}.`);
+    } else {
+      if (val("conference_hosted_by_us")) rlc.hostedByUs = yes(val("conference_hosted_by_us"));
+      if (val("conference_host_school")) rlc.hostSchool = val("conference_host_school");
+      if (val("conference_host_city")) rlc.hostCity = val("conference_host_city");
+      if (val("conference_date")) rlc.date = isoDate(val("conference_date"));
+      if (val("conference_start_time")) rlc.startTime = val("conference_start_time");
+      if (val("conference_registration_link")) rlc.registrationUrl = val("conference_registration_link");
+      for (const lvl of ["state", "national"] as const) {
+        const t = season[lvl];
+        if (val(`${lvl}_city`)) t.city = val(`${lvl}_city`);
+        if (val(`${lvl}_venue`)) t.venue = val(`${lvl}_venue`);
+        if (val(`${lvl}_start_date`)) t.start = isoDate(val(`${lvl}_start_date`));
+        if (val(`${lvl}_end_date`)) t.end = isoDate(val(`${lvl}_end_date`));
+        if (val(`${lvl}_start_time`)) t.startTime = val(`${lvl}_start_time`);
+      }
     }
     if (has("meetings_when")) site.meetings = kv.meetings_when ? { when: kv.meetings_when, where: kv.meetings_where || "" } : null;
     if (has("dues")) site.dues = kv.dues || null;

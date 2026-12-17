@@ -29,6 +29,14 @@
     hdr.querySelectorAll('.hdr__nav a').forEach((a) => a.addEventListener('click', () => set(false)));
   }
 
+  /* advisor years ("Chapter advisor for 17 years"), recounted from the visitor's clock so it never goes stale */
+  d.querySelectorAll('[data-since]').forEach((el) => {
+    const fake = Date.parse(new URLSearchParams(location.search).get('voyage-now') || ''); // same preview switch as the voyage map
+    const since = Number(el.dataset.since), now = new Date(Number.isFinite(fake) ? fake : Date.now());
+    const schoolYear = now.getMonth() >= 7 ? now.getFullYear() : now.getFullYear() - 1; // the year flips on August 1
+    if (since > 1900 && schoolYear >= since) el.textContent = String(schoolYear - since + 1);
+  });
+
   /* counters */
   const count = (el) => {
     const end = Number(el.dataset.count); if (still || !end) return;
@@ -180,25 +188,29 @@
     const world = $('.vy-world'), ship = $('.vy-ship'), segs = $$('.vy-seg'), trails = $$('.vy-trail'), crew = $$('.vy-pirate');
     const box = $('.vy-map'), cv = $('.vy-fx'), hudEl = $('.vy-hud');
     const hud = { kicker: $('[data-hud=kicker]'), title: $('[data-hud=title]'), sub: $('[data-hud=sub]'), sr: $('[data-hud=sr]'), d: $('[data-u=d]'), h: $('[data-u=h]'), m: $('[data-u=m]'), s: $('[data-u=s]') };
-    if (!world || !ship || segs.length !== 3 || !V.stops || V.stops.length !== 3) return;
+    if (!world || !ship || segs.length !== 3 || !Array.isArray(V.seasons) || !V.seasons.length || V.seasons.some((s) => !s.stops || s.stops.length !== 3)) return;
+    const places = $$('.vy-place');
     const lens = segs.map((p) => p.getTotalLength() || 1);
     const ok = (n) => typeof n === 'number' && Number.isFinite(n);
 
     /* where in the season are we? g runs 0 (home port) → 3 (nationals) along the route */
+    /* which season is today in? (each runs Aug 1 to Jul 31; the list comes from site.ts, so the map rolls over on its own) */
+    const seasonAt = (t) => V.seasons.find((s) => t >= s.seasonStart && t <= s.seasonEnd) || (t < V.seasons[0].seasonStart ? V.seasons[0] : null);
     const phase = (t) => {
-      if (!ok(V.seasonStart) || !ok(V.seasonEnd) || t > V.seasonEnd) return { k: 'off', i: 0, g: 0 };
-      let from = V.seasonStart;
+      const S = seasonAt(t);
+      if (!S || !ok(S.seasonStart) || !ok(S.seasonEnd)) return { k: 'off', i: 0, g: 0, S: null };
+      let from = S.seasonStart;
       for (let i = 0; i < 3; i++) {
-        const s = V.stops[i];
-        if (!ok(s.start) || !ok(s.end)) return { k: 'wait', i, g: i };
+        const s = S.stops[i];
+        if (!ok(s.start) || !ok(s.end)) return { k: 'wait', i, g: i, S };
         if (t < s.start) {
           const span = s.start - from, p = span > 0 ? Math.min(1, Math.max(0, (t - from) / span)) : 1;
-          return { k: 'sail', i, g: i + p, to: s.start };
+          return { k: 'sail', i, g: i + p, to: s.start, S };
         }
-        if (t <= s.end) return { k: 'dock', i, g: i + 1 };
+        if (t <= s.end) return { k: 'dock', i, g: i + 1, S };
         from = s.end;
       }
-      return { k: 'party', i: 2, g: 3, to: V.seasonEnd + 1000 };
+      return { k: 'party', i: 2, g: 3, to: S.seasonEnd + 1000, S };
     };
 
     /* ship and red trail at position g (gNow remembers it, so a new phase sails on from there) */
@@ -347,7 +359,7 @@
     /* the countdown panel */
     const setText = (el, t) => { if (el && el.textContent !== t) el.textContent = t; };
     const describe = (ph, t) => {
-      const s = V.stops[ph.i];
+      const s = ph.S ? ph.S.stops[ph.i] : null;
       if (ph.k === 'sail') return ['Next stop', s.title, `${s.line} · ${s.when}`, `Next stop: ${s.title}, ${s.when}.`];
       if (ph.k === 'wait') return ['Next stop', s.title, `${s.line}: date coming soon`, `Next stop: ${s.title}. Date coming soon.`];
       if (ph.k === 'dock') {
@@ -390,9 +402,10 @@
 
     let entered = false;
     const tick = () => {
-      const t = clock(), ph = phase(t), key = ph.k + ph.i;
+      const t = clock(), ph = phase(t), key = ph.k + ph.i + (ph.S ? ph.S.year : '');
       if (key !== lastKey) {
         lastKey = key; scene = ph;
+        places.forEach((el) => setText(el, ph.S ? ph.S.stops[Number(el.dataset.i)]?.place || el.textContent : 'Coming soon'));
         const [k1, k2, k3, sr] = describe(ph, t);
         setText(hud.kicker, k1); setText(hud.title, k2); setText(hud.sub, k3); setText(hud.sr, sr);
         root.toggleAttribute('data-clock', !!ph.to);

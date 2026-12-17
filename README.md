@@ -71,6 +71,10 @@ web-app URL into `site.formEndpoint`. Until then the forms show a clear preview-
 Put the repo in a chapter GitHub organization with an advisor as owner; keep the domain and the
 Apps Script in an advisor's account.
 
+## Yearly upkeep
+
+See [MAINTENANCE.md](MAINTENANCE.md): what updates itself, and the monthly checklist (season dates, advisors, event list).
+
 ## Live voyage map
 
 `src/voyage.tsx` (markup) and the voyage section of `public/main.js` (motion). The ship's place,
