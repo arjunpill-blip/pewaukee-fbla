@@ -243,7 +243,7 @@ export function Contact() {
               <a className="ccard reveal" href={site.mapsUrl}><Icon name="map-pin" size={28} /><b>Visit</b><span>{site.school}, {site.address.street}</span></a>
             </div>
             <div className="form-card reveal">
-              <Form id="contact-form" kind="contact" button="Send message" sentKicker="Message sent" sentTitle="Your bottle is afloat!" sent="An advisor will reply by email within a few school days.">
+              <Form id="contact-form" kind="contact" button="Send message" sentKicker="Message sent" sentTitle="Your bottle is afloat!" sent="An advisor will reach out to you soon.">
                 <Field name="name" label="Full name" auto="name" />
                 <Field name="email" label="Email" type="email" auto="email" />
                 <Pick name="role" label="I am a" full options={["Student", "Parent or family", "Judge or volunteer", "Business or sponsor", "Another FBLA chapter", "Other"]} />
