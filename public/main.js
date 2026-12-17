@@ -23,7 +23,7 @@
   /* phone menu */
   const hdr = d.querySelector('.hdr'), tgl = d.querySelector('.hdr__toggle');
   if (hdr && tgl) {
-    const set = (open) => { hdr.toggleAttribute('data-open', open); d.body.toggleAttribute('data-locked', open); tgl.setAttribute('aria-expanded', String(open)); };
+    const set = (open) => { hdr.toggleAttribute('data-open', open); tgl.setAttribute('aria-expanded', String(open)); };
     tgl.addEventListener('click', () => set(!hdr.hasAttribute('data-open')));
     d.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
     hdr.querySelectorAll('.hdr__nav a').forEach((a) => a.addEventListener('click', () => set(false)));

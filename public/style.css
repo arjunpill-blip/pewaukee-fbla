@@ -77,14 +77,15 @@ button { font: inherit; color: inherit; }
   .hdr[data-open] .hdr__burger i:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
   .hdr[data-open] .hdr__burger i:nth-child(2) { opacity: 0; }
   .hdr[data-open] .hdr__burger i:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
-  .hdr__nav { position: fixed; inset: 79px 0 0 0; flex-direction: column; align-items: stretch; gap: 0; padding: 16px 24px 32px; background: var(--ink); overflow-y: auto; transform: translateY(-8px); opacity: 0; visibility: hidden; transition: opacity .2s, transform .25s var(--ease), visibility 0s .25s; }
+  /* absolute to the sticky header, not fixed: the header's backdrop blur would trap a fixed menu inside its 79px */
+  .hdr__nav { position: absolute; top: 100%; left: 0; right: 0; height: calc(100vh - 79px); height: calc(100dvh - 79px); flex-direction: column; align-items: stretch; gap: 0; padding: 16px 24px 32px; background: var(--ink); overflow-y: auto; transform: translateY(-8px); opacity: 0; visibility: hidden; transition: opacity .2s, transform .25s var(--ease), visibility 0s .25s; }
   .hdr[data-open] .hdr__nav { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
   .hdr__nav > a:not(.btn) { color: #fff; font: 800 26px/1 var(--display); padding: 18px 0; border-bottom: 1px solid rgba(255,255,255,.12); border-radius: 0; }
   .hdr__nav > a:not(.btn)::after { left: 0; right: auto; width: 28px; bottom: 10px; }
   .hdr__nav > a[aria-current="page"] { color: var(--gold); }
   .hdr__home { display: block; }
   .hdr__cta { margin: 24px 0 0; min-height: 56px; }
-  body[data-locked] { overflow: hidden; }
+  .hdr__nav { overscroll-behavior: contain; } /* no page scroll-lock: it shifted the page on phones; the menu rides in the sticky header instead */
 }
 @media (max-width: 479px) { .brand__txt small { display: none; } .brand__txt b { font-size: 19px; } }
 
