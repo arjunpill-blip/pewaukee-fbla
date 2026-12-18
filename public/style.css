@@ -259,6 +259,13 @@ button { font: inherit; color: inherit; }
 .vy-drift--b { animation-duration: 9s; animation-direction: alternate-reverse; }
 .vy-needle { transform-box: fill-box; transform-origin: center; animation: vy-needle 6s ease-in-out infinite alternate; }
 .vy-beam { animation: vy-beam 2.4s ease-in-out infinite; }
+.vy-sweep { transform-box: fill-box; transform-origin: 0 50%; animation: vy-sweep 5s ease-in-out infinite alternate; }
+.vy-glow { animation: vy-beam 2.4s ease-in-out infinite; }
+.vy-foam { stroke-dasharray: 3 11; animation: vy-foam 9s linear infinite; }
+.vy-twinkle { transform-box: fill-box; transform-origin: center; animation: vy-twinkle 1.8s ease-in-out infinite; }
+@keyframes vy-sweep { from { transform: rotate(-14deg); } to { transform: rotate(9deg); } }
+@keyframes vy-foam { to { stroke-dashoffset: -56; } }
+@keyframes vy-twinkle { 0%, 100% { transform: scale(.35); opacity: .2; } 50% { transform: scale(1); opacity: 1; } }
 @keyframes vy-bob { 0%, 100% { transform: rotate(-2.4deg) translateY(0); } 50% { transform: rotate(2.4deg) translateY(2.5px); } }
 @keyframes vy-wake { to { stroke-dashoffset: 32; } }
 @keyframes vy-flag { to { transform: skewY(-8deg) scaleX(.9); } }

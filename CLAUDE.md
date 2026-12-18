@@ -41,7 +41,7 @@ Main goals the student set:
   `style.css?v=<hash>` (cache-busting in build.tsx) so updates show at once.
 - Fonts self-hosted: Archivo (variable) and Big Shoulders Display in `public/fonts`. Icons: Lucide,
   inlined at build time (`src/icons.tsx`); a custom Instagram glyph.
-- All illustrations are original inline SVG (`src/art.tsx`, `src/voyage.tsx`). The school "P" logo,
+- All illustrations are original inline SVG (`src/art.tsx`, `src/voyage.tsx`, `src/islands.tsx`). The school "P" logo,
   advisor photos and favicon were supplied by the student (in `public/images`).
 - Works from `file://` too (no fetches except the forms).
 
@@ -54,7 +54,8 @@ Key files:
 | `src/content/time.ts` | Central-time helpers (DST-correct) |
 | `src/content/conf.ts` | Regional-conference wording (hosted by us / another school / host not announced) |
 | `src/content/voyage.ts` | Turns seasons into the voyage map data, with validation warnings |
-| `src/voyage.tsx` | The live voyage map markup (sea chart, islands, ship, pirates, HUD) |
+| `src/voyage.tsx` | The live voyage map markup (sea chart, ship, pirates, HUD) |
+| `src/islands.tsx` | Hand-drawn art for the Regionals, State and Nationals islands (keeps the original outlines, dock points and walking spots) |
 | `src/sheet.ts` | Optional Google Sheet sync at build time |
 | `src/ui.tsx` | Header, footer, Pennant, Pass, forms, event cards/filters, intro |
 | `src/pages/*.tsx` | home, rlc (Conference), compete, inner (About, Join, Judge, Contact, 404) |
@@ -172,13 +173,13 @@ Gotchas already hit (don't reintroduce):
    Options discussed: ask IT to allow it; point **pewaukeefbla.org** at GitHub Pages (needs whoever
    controls that domain; set `site.url`, add a CNAME file); or buy a chapter domain. Avoid proxy or
    mirror tricks.
-4. **Island art upgrade** for the voyage map: the islands are simple code-drawn shapes. Plan:
-   generate illustrated islands (Regionals lighthouse cove, State harbor with convention hall,
-   Nationals treasure island with trophy tower), transparent backgrounds, thick ink outlines,
-   red/black/gold, top-down cartoon map; place them as images at the current island positions
-   (`src/voyage.tsx`), keep all code animation; compress to WebP and store in `public/images`.
-   SpriteCook was added to the student's Claude account for this (needs its own sign-in/credits);
-   alternative: the student generates images in another tool and uploads them.
+4. **Island art upgrade: done (Dec 17, 2026).** The three islands are now hand-drawn SVG in
+   `src/islands.tsx`: Regionals lighthouse cove (sweeping beam), State hill with a domed convention
+   hall and harbor, Nationals treasure island with a gold trophy tower, X and chest; beach, grass,
+   moving foam, dotted depth lines and hard ink shadows. Same outlines as before, so `WALK`, `FOCUS`
+   and `SEGS` in `src/voyage.tsx` did not change. AI art was tried first (SpriteCook, one test image)
+   and rejected: its tilted 3D game look clashed with the flat chart, and the cloud workspace can't
+   download from api.spritecook.ai. The home port ("Set sail") island is still the simple old shape.
 5. Chapter content still missing: meeting times, dues, officers, results/awards, real chapter
    photos, Regionals start time. These belong in the Google Sheet (SHEET.md) or `site.ts`.
 6. Form email notifications are off (`NOTIFY_EMAIL` in the Apps Script); turn on if wanted.
@@ -200,4 +201,5 @@ intro → VIAN credit, Menomonee Falls hosting, data-driven yearly facts, Google
 August reminder → live voyage map with countdown, docking pirates, fireworks → official 2026-27
 event list (76) with explorer filters → remove conference hero badge → forms connected to Google
 Sheet → GitHub Pages deploy → pennant flags, cache-busting → audit fixes (404, previews, a11y,
-phone menu) → multi-season automation, keep-alive, monthly task → message-in-a-bottle success card.
+phone menu) → multi-season automation, keep-alive, monthly task → message-in-a-bottle success card →
+hand-drawn island art on the voyage map.

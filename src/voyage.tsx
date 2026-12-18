@@ -6,6 +6,7 @@
  * so it works the same from GitHub Pages, any host, or a file opened straight from disk.
  */
 import { voyage } from "./content/voyage";
+import { Islands } from "./islands";
 
 const RED = "#C8102E", INK = "#111111", GOLD = "#F2B33D", LAND = "#cfe0b6", SAND = "#e9d6a8";
 
@@ -129,30 +130,8 @@ export function Voyage() {
               <text x="50" y="364" fontWeight="800" fontSize="20">Set sail</text>
               <text x="50" y="384" fontSize="14">Pewaukee · Aug</text>
             </g>
-            {/* islands */}
-            <g stroke={INK} strokeWidth="4" fill={LAND}>
-              <path d="M212 330c6-40 60-62 110-54c46 8 78 40 66 74c-12 32-70 46-118 36c-38-8-64-28-58-56z" />
-              <path d="M470 200c10-60 90-84 160-64c60 16 80 70 50 104c-34 38-130 44-180 16c-24-14-34-34-30-56z" />
-              <path d="M758 318c8-46 84-66 134-44c44 20 44 76 4 96c-46 22-120 14-136-22c-4-10-4-20-2-30z" />
-            </g>
-            {/* landmarks: lighthouse, state capitol-style hall, nationals podium flag */}
-            <g transform="translate(350 324)">
-              <path className="vy-beam" d="M0 -46L60 -64V-28Z" fill={GOLD} opacity=".55" />
-              <rect x="-8" y="-46" width="16" height="44" fill="#fff" stroke={INK} strokeWidth="3" />
-              <rect x="-8" y="-34" width="16" height="8" fill={RED} />
-              <path d="M-12 -46h24l-12 -14z" fill={INK} />
-            </g>
-            <g transform="translate(616 196)">
-              <rect x="-34" y="-24" width="68" height="34" fill="#fff" stroke={INK} strokeWidth="3" />
-              <path d="M-40 -24h80l-40 -24z" fill={RED} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
-              <path d="M-22 -16v20M-8 -16v20M8 -16v20M22 -16v20" stroke={INK} strokeWidth="3" />
-            </g>
-            <g transform="translate(872 318)">
-              <path d="M-26 6h52v-14h-16v-10h-20v10h-16z" fill={GOLD} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
-              <path d="M0 -18V-62" stroke={INK} strokeWidth="3" />
-              <path className="vy-flag" d="M1 -62h26l-7 8l7 8h-26z" fill={GOLD} stroke={INK} strokeWidth="1.5" />
-              <path d="M0 -68l2.4 5h5.4l-4.4 3.4l1.7 5.4l-5.1-3.3l-5.1 3.3l1.7-5.4l-4.4-3.4h5.4z" fill={GOLD} stroke={INK} strokeWidth="1.2" />
-            </g>
+            {/* the three conference islands (hand-drawn art in src/islands.tsx) */}
+            <Islands />
             {label(300, 420, reg, 0)}
             {label(580, 92, st, 1)}
             {label(840, 418, nat, 2)}
