@@ -22,6 +22,19 @@
 
 const NOTIFY_EMAIL = ""; // e.g. "prelsha@pewaukeeschools.org"
 
+/*
+ * Spam limits. Set high on purpose: a real person never comes near them.
+ *  - The exact same form sent again within 10 minutes (double-click, retry) is saved once;
+ *    the sender still sees the normal "sent" message.
+ *  - One email address can send the same form up to PER_EMAIL times an hour; more than that
+ *    is quietly not saved (only a script would do it).
+ *  - If more than BURST forms arrive in total within 10 minutes (a flood), the site asks new
+ *    senders to wait a minute and try again. Normal days see a handful a week.
+ */
+const PER_EMAIL = 10;      // per form type, per hour
+const BURST = 150;         // all forms together, per 10 minutes
+const MAX_BODY = 50000;    // characters; a real form is a few thousand at most
+
 const SHEETS = {
   judge:   ["Submitted", "Name", "Email", "Profession", "Organization", "Phone", "Events"],
   contact: ["Submitted", "Name", "Email", "Role", "Message"],
@@ -35,8 +48,11 @@ const FIELDS = {
 };
 
 function doPost(e) {
+  if (e && e.postData && String(e.postData.contents || "").length > MAX_BODY) {
+    return json({ status: "error", message: "That form was too long to send" });
+  }
   const lock = LockService.getScriptLock();
-  lock.tryLock(10000);
+  if (!lock.tryLock(10000)) return json({ status: "busy" });
   try {
     const p = readParams(e);
     const type = String(p.formType || "");
@@ -45,6 +61,10 @@ function doPost(e) {
     if (!p.name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email || "")) {
       return json({ status: "error", message: "Name and a valid email are required" });
     }
+
+    const verdict = checkLimits(type, p);
+    if (verdict === "busy") return json({ status: "busy" });
+    if (verdict === "skip") return json({ status: "success" });
 
     const sheet = getSheet(type);
     const row = [new Date()].concat(FIELDS[type].map((f) => clean(p[f])));
@@ -61,10 +81,37 @@ function doPost(e) {
     }
     return json({ status: "success" });
   } catch (err) {
-    return json({ status: "error", message: String(err) });
+    console.error(err); // details stay in the Apps Script log, not in the reply
+    return json({ status: "error", message: "Something went wrong on our side" });
   } finally {
     lock.releaseLock();
   }
+}
+
+/** "ok" to save, "skip" to answer success without saving (repeat or over the per-email limit), "busy" during a flood. */
+function checkLimits(type, p) {
+  const cache = CacheService.getScriptCache();
+  const email = String(p.email || "").trim().toLowerCase();
+  const all = FIELDS[type].map((f) => String(p[f] == null ? "" : p[f]).trim()).join("\u0001");
+  const dupKey = "dup:" + hash(type + "|" + email + "|" + all);
+  if (cache.get(dupKey)) return "skip";
+
+  const emailKey = "em:" + type + ":" + hash(email);
+  const sent = Number(cache.get(emailKey) || 0);
+  if (sent >= PER_EMAIL) return "skip";
+
+  const burstKey = "burst:" + Math.floor(Date.now() / 600000);
+  const total = Number(cache.get(burstKey) || 0);
+  if (total >= BURST) return "busy";
+
+  cache.put(dupKey, "1", 600);
+  cache.put(emailKey, String(sent + 1), 3600);
+  cache.put(burstKey, String(total + 1), 900);
+  return "ok";
+}
+
+function hash(s) {
+  return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8));
 }
 
 // The site's forms post as multipart FormData. Apps Script fills e.parameter for most posts;

@@ -63,6 +63,7 @@ Key files:
 | `src/pages/*.tsx` | home, rlc (Conference), compete, inner (About, Join, Judge, Contact, 404) |
 | `apps-script/Code.gs` | Form backend (copy lives in the Apps Script project) |
 | `tools/check.sh` | Pre-publish check: types, syntax, builds on several dates, broken-text scan |
+| `tools/apps-script-test.mjs` | Runs `apps-script/Code.gs` locally with fake Google services (spam limits, honeypot, formula guard). `node tools/apps-script-test.mjs` |
 | `tools/poster_events.py` | Reads FBLA's yearly Competitive Events poster PDF into the event list |
 | `MAINTENANCE.md` | Yearly/monthly checklist and official sources |
 | `SHEET.md` | How the chapter Google Sheet works |
@@ -100,7 +101,9 @@ Key files:
 - **Event explorer** (Compete): filter by way to compete (test / presentation / role play or
   interview / build ahead), career cluster, "grades 9-10 events only", and search. Home has four
   "ways to compete" cards linking to the filtered explorer (`compete.html?format=present#events`).
-- **Forms** (Join, Judge, Contact) post to the Apps Script; honeypot field; judge picker limited to
+- **Forms** (Join, Judge, Contact) post to the Apps Script; honeypot field; spam limits in the script
+  (Dec 2026: identical resend within 10 min saved once, 10 per email per form per hour, more than 150
+  forms in 10 min site-wide gets a friendly "busy, try again in a minute" reply; all invisible to real people); judge picker limited to
   3 of the 44 person-judged events; success shows a **message-in-a-bottle card** with a "SENT" wax
   seal and per-form headline ("Welcome aboard, Pirate!", "You're signed on!", "Your bottle is
   afloat!") plus confetti.
@@ -199,7 +202,9 @@ Gotchas already hit (don't reintroduce):
 5. Chapter content still missing: meeting times, dues, officers, results/awards, real chapter
    photos, Regionals start time. These belong in the Google Sheet (SHEET.md) or `site.ts`.
 6. Form email notifications are off (`NOTIFY_EMAIL` in the Apps Script); turn on if wanted.
-   Confirmation emails to people who fill in the forms were discussed and **left out for now**: they
+   The spam-limit version of `Code.gs` (Dec 17, 2026) must be pasted into the Apps Script project and
+   deployed as a new version (Deploy > Manage deployments > Edit > New version; URL unchanged) before
+   it is live. Confirmation emails to people who fill in the forms were discussed and **left out for now**: they
    would be sent from the student's personal Gmail. Revisit after the Apps Script moves to the
    advisor's or chapter's account. A recruiting QR-code poster was also discussed and skipped.
 7. Which of the 76 events Region 7 actually runs at Regionals is unknown; the conference pages

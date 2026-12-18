@@ -401,6 +401,7 @@
         }
         const res = await fetch(form.dataset.endpoint, { method: 'POST', body: data });
         const json = await res.json().catch(() => null);
+        if (json && json.status === 'busy') { say('err', 'Lots of forms are coming in right now. Wait a minute and press the button again, or email ' + form.dataset.email + '.'); return; }
         if (!json || json.status !== 'success') throw new Error('failed');
         celebrate(form.dataset.sent); done();
       } catch { say('err', 'That did not go through. Try again, or email ' + form.dataset.email + '.'); }
