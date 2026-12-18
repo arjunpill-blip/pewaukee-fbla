@@ -2,6 +2,9 @@ import { allEvents, rlc, site } from "../content/site";
 import { conf } from "../content/conf";
 import { ClipboardArt, LakeMap, TownMap, WaveEdge } from "../art";
 import { Icon, trackIcon, workshopIcon } from "../icons";
+import { CalMenu } from "../features";
+import { calLinks } from "../calendar";
+import { voyage } from "../content/voyage";
 import { CtaBand, DateText, Footer, Head, Header, Intro, Pass, Stats, href } from "../ui";
 
 export const meta = (() => {
@@ -31,6 +34,8 @@ function Tracks({ tracks }: { tracks: { name: string; items: string[] }[] }) {
 export default function Rlc() {
   const c = conf();
   const past = rlc.past[0];
+  const v = voyage();
+  const regionalCal = calLinks(v.year, v.stops[0]);
   return (
     <>
       <Intro />
@@ -123,6 +128,7 @@ export default function Rlc() {
               </ul>
               <div className="btn-row reveal">
                 {c.mapsUrl && <a className="btn btn--ink" href={c.mapsUrl}><Icon name="map-pin" size={18} /> Open the map</a>}
+                <CalMenu cal={regionalCal} what="the Regional conference" />
                 <a className="btn btn--line" href={href.contact}>Ask the advisors</a>
               </div>
             </div>

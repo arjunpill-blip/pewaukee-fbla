@@ -13,6 +13,7 @@ import { applySheet } from "./sheet";
 import { conf } from "./content/conf";
 import { voyage } from "./content/voyage";
 import { site } from "./content/site";
+import { writeCalendars } from "./calendar";
 
 /* The 404 page is served for any missing address, even inside made-up folders like /old/page.
    Relative links there would point into that folder, so this sets the page's base to the site root:
@@ -88,5 +89,7 @@ console.log(`built ${pages.length} pages into dist/ · conference: ${c.hostLine}
 writeFileSync(join(out, "robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${site.url}sitemap.xml\n`);
 writeFileSync(join(out, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.filter(([m]) => m.file !== "404.html").map(([m]) => `  <url><loc>${site.url}${m.file === "index.html" ? "" : m.file}</loc></url>`).join("\n")}\n</urlset>\n`);
 const v = voyage();
+const cals = writeCalendars(out, v.seasons);
+console.log(`calendar files: ${cals} (dist/calendar/)`);
 console.log(`season ${v.schoolYear}: ${v.stops.map((s) => `${s.title} ${s.whenLong || "(no date)"}`).join(" → ")}`);
 for (const w of v.warnings) console.warn(`warning: ${w}`);

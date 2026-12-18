@@ -14,14 +14,14 @@ const SHOAL = "#d3e6dd", CONTOUR = "#bba273", STONE = "#a9adb1", STONE_LT = "#d3
 const LEAF = "#4f9a4a", LEAF_DK = "#2f6b33";
 
 /** The three island outlines (unchanged from the original map, so docking and walking spots still fit). */
-const SHAPES = {
+export const SHAPES = {
   reg: { d: "M212 330c6-40 60-62 110-54c46 8 78 40 66 74c-12 32-70 46-118 36c-38-8-64-28-58-56z", c: [300, 332] as const },
   st: { d: "M470 200c10-60 90-84 160-64c60 16 80 70 50 104c-34 38-130 44-180 16c-24-14-34-34-30-56z", c: [580, 196] as const },
   nat: { d: "M758 318c8-46 84-66 134-44c44 20 44 76 4 96c-46 22-120 14-136-22c-4-10-4-20-2-30z", c: [845, 325] as const },
 };
 
 /** transform that scales a shape about its centre (and nudges it) */
-const about = ([cx, cy]: readonly [number, number], k: number, dy = 0) =>
+export const about = ([cx, cy]: readonly [number, number], k: number, dy = 0) =>
   `translate(${cx} ${cy + dy}) scale(${k}) translate(${-cx} ${-cy})`;
 
 /** Water, foam, shadow, beach and grass for one island; props go on top. */

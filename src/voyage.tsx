@@ -6,7 +6,9 @@
  * so it works the same from GitHub Pages, any host, or a file opened straight from disk.
  */
 import { voyage } from "./content/voyage";
-import { Islands } from "./islands";
+import { Islands, SHAPES, about } from "./islands";
+import { calLinks } from "./calendar";
+import { Icon } from "./icons";
 
 const RED = "#C8102E", INK = "#111111", GOLD = "#F2B33D", LAND = "#cfe0b6", SAND = "#e9d6a8";
 
@@ -25,6 +27,13 @@ const WALK = [
 ];
 /** the point the camera centres on when it zooms in at each island */
 const FOCUS = [[270, 340], [540, 200], [810, 340]];
+
+/** islands you can tap, with where their name labels sit */
+const HITS = [
+  { key: "reg", ...SHAPES.reg, label: [300, 420] },
+  { key: "st", ...SHAPES.st, label: [580, 92] },
+  { key: "nat", ...SHAPES.nat, label: [840, 418] },
+];
 
 const SKINS = ["#f1c7a0", "#c98a5a", "#8d5a3a", "#e3a87c"];
 
@@ -78,7 +87,10 @@ export function Voyage() {
   const data = {
     seasons: v.seasons.map((s) => ({
       year: s.year, seasonStart: s.seasonStart, seasonEnd: s.seasonEnd,
-      stops: s.stops.map(({ title, place, line, when, start, day0, end, days }) => ({ title, place, line, when, start, day0, end, days })),
+      stops: s.stops.map((st) => {
+        const { title, place, line, when, whenLong, start, day0, end, days } = st;
+        return { title, place, line, when, whenLong, start, day0, end, days, cal: calLinks(s.year, st) };
+      }),
     })),
     walk: WALK, focus: FOCUS,
   };
@@ -141,6 +153,17 @@ export function Voyage() {
             <rect className="vy-night" width="1000" height="460" fill="url(#vy-night-g)" />
             <g className="vy-crew">{[0, 1, 2].map((n) => <Pirate key={n} n={n} />)}</g>
             <Ship />
+            {/* tap an island (or its name) to show that stop in the panel; keyboard users get the buttons in the panel */}
+            <g className="vy-hits" aria-hidden="true">
+              {HITS.map((h, i) => (
+                <g key={h.key}>
+                  <path className="vy-ring vy-ring--ink" data-i={i} d={h.d} transform={about(h.c, 1.2)} />
+                  <path className="vy-ring" data-i={i} d={h.d} transform={about(h.c, 1.2)} />
+                  <path className="vy-hit" data-pin={i} d={h.d} transform={about(h.c, 1.2)} />
+                  <rect className="vy-hit" data-pin={i} x={h.label[0] - 72} y={h.label[1] - 26} width="144" height="54" rx="10" />
+                </g>
+              ))}
+            </g>
           </g>
         </svg>
         <canvas className="vy-fx" aria-hidden="true" />
@@ -155,6 +178,15 @@ export function Voyage() {
           <span><b data-u="m">00</b><i>min</i></span>
           <span><b data-u="s">00</b><i>sec</i></span>
         </div>
+        <p className="vy-cal" data-hud="cal" hidden>
+          <span className="sr">Add to your calendar:</span>
+          <a data-cal="google" href="#" target="_blank" rel="noopener"><Icon name="calendar-plus" size={15} />Google</a>
+          <a data-cal="ics" href="#" download><Icon name="calendar-plus" size={15} />Apple / Outlook</a>
+        </p>
+        <div className="vy-pick" role="group" aria-label="Show a stop">
+          <button className="vy-pick__b" type="button" data-pick="" aria-pressed="true"><span className="vy-pick__live" aria-hidden="true" />Live</button>
+          {v.stops.map((s, i) => <button key={s.title} className="vy-pick__b" type="button" data-pick={i} aria-pressed="false">{s.label}</button>)}
+        </div>
         <p className="sr" aria-live="polite" data-hud="sr" />
       </figcaption>
     </figure>
@@ -164,5 +196,5 @@ export function Voyage() {
 /** The three stops with this season's dates, for a list beside or under the map. */
 export function seasonStops() {
   const v = voyage();
-  return v.stops.map((s) => ({ ...s, until: new Date(v.seasonEnd).toISOString() }));
+  return v.stops.map((s) => ({ ...s, until: new Date(v.seasonEnd).toISOString(), cal: calLinks(v.year, s) }));
 }

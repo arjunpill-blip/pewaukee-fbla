@@ -93,7 +93,242 @@
     // links like compete.html?format=present#events (from the home page) open with that filter on
     const want = new URLSearchParams(location.search).get('format');
     if (want) pick(want);
+    // "See it" / "Find" from the quiz or the saved list: clear the filters, search that event, show it
+    d.addEventListener('fbla:find', (e) => {
+      const name = e.detail, card = cards.find((c) => c.querySelector('.ecard__t')?.textContent === name);
+      if (!card) return;
+      pick('all'); if (cluster) cluster.value = ''; if (junior) junior.checked = false;
+      if (search) search.value = name.toLowerCase();
+      apply();
+      card.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
+      card.classList.remove('is-flash'); card.offsetWidth; card.classList.add('is-flash');
+      setTimeout(() => card.querySelector('[data-star]')?.focus({ preventScroll: true }), still ? 0 : 500);
+    });
   }
+
+
+  /* ---------- student tools: saved events (stars + treasure chest), event quiz, calendar menus ---------- */
+  const tpl = (k) => d.querySelector(`template[data-tpl="${k}"]`);
+  const byName = new Map(cards.map((c) => [c.querySelector('.ecard__t')?.textContent || '', c]));
+  const findEvent = (name) => d.dispatchEvent(new CustomEvent('fbla:find', { detail: name }));
+
+  /* saved list: names in localStorage (this device only); every star on the page stays in sync */
+  const LS = 'fbla-saved-events';
+  let saved = [];
+  try { const v = JSON.parse(localStorage.getItem(LS) || '[]'); if (Array.isArray(v)) saved = v.filter((x) => typeof x === 'string' && byName.has(x)); } catch {}
+  const store = () => { try { localStorage.setItem(LS, JSON.stringify(saved)); } catch {} };
+  const syncStars = () => d.querySelectorAll('[data-star]').forEach((b) => {
+    const n = b.dataset.star; if (!n) return;
+    const on = saved.includes(n);
+    b.setAttribute('aria-pressed', String(on));
+    b.setAttribute('aria-label', `${on ? 'Remove' : 'Save'} ${n} ${on ? 'from' : 'to'} my list`);
+  });
+  const fab = d.querySelector('[data-chest-open]'), fabN = d.querySelector('[data-chest-count]');
+  const dlg = d.querySelector('dialog[data-chest]');
+  let chestMode = 'mine', sharedNames = [];
+  const updateFab = (bump) => {
+    if (!fab) return;
+    fab.hidden = !saved.length;
+    if (fabN) fabN.textContent = String(saved.length);
+    fab.setAttribute('aria-label', `My list: ${saved.length} saved event${saved.length === 1 ? '' : 's'}`);
+    if (bump && !still) { fab.classList.remove('is-bump'); fab.offsetWidth; fab.classList.add('is-bump'); }
+  };
+  const setSaved = (n, on) => {
+    const has = saved.includes(n);
+    if (on && !has) saved.push(n); else if (!on && has) saved = saved.filter((x) => x !== n);
+  };
+  d.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-star]');
+    if (!b || !b.dataset.star) return;
+    const n = b.dataset.star, on = !saved.includes(n);
+    setSaved(n, on); store(); syncStars(); updateFab(on);
+    if (!still) { b.classList.remove('is-pop'); b.offsetWidth; b.classList.add('is-pop'); }
+    if (dlg && dlg.open && chestMode === 'mine') renderChest();
+  });
+
+  /* the treasure chest panel */
+  const ch = dlg ? {
+    list: dlg.querySelector('[data-chest-list]'), empty: dlg.querySelector('[data-chest-empty]'), title: dlg.querySelector('[data-chest-title]'),
+    kicker: dlg.querySelector('[data-chest-kicker]'), note: dlg.querySelector('[data-chest-note]'), status: dlg.querySelector('[data-chest-status]'),
+    share: dlg.querySelector('[data-chest-share]'), mail: dlg.querySelector('[data-chest-mail]'), clear: dlg.querySelector('[data-chest-clear]'),
+    saveall: dlg.querySelector('[data-chest-saveall]'), linkbox: dlg.querySelector('[data-chest-linkbox]'), link: dlg.querySelector('[data-chest-link]'),
+  } : null;
+  const pageUrl = () => location.href.split(/[?#]/)[0];
+  const shareUrl = (names) => `${pageUrl()}?list=${encodeURIComponent(names.join('~'))}#events`;
+  let clearArmed = 0;
+  function renderChest() {
+    if (!ch) return;
+    const mine = chestMode === 'mine', names = mine ? saved : sharedNames;
+    ch.list.textContent = '';
+    for (const n of names) {
+      const card = byName.get(n), row = tpl('chest-item')?.content.firstElementChild?.cloneNode(true);
+      if (!card || !row) continue;
+      const ic = row.querySelector('.chest__ic'), src = card.querySelector('.ecard__ic');
+      ic.innerHTML = src ? src.innerHTML : '';
+      const v = [...card.classList].find((c) => /^ecard--\d$/.test(c)); if (v) ic.classList.add(v);
+      row.querySelector('.chest__txt b').textContent = n;
+      row.querySelector('.chest__txt span').textContent = card.dataset.cluster || '';
+      row.querySelector('.chest__go').dataset.find = n;
+      row.querySelector('[data-star]').dataset.star = n;
+      ch.list.appendChild(row);
+    }
+    syncStars();
+    ch.empty.hidden = names.length > 0;
+    ch.kicker.textContent = mine ? 'Your treasure list' : 'Shared with you';
+    ch.title.textContent = mine ? (names.length ? `${names.length} saved event${names.length === 1 ? '' : 's'}` : 'Nothing saved yet') : `${names.length} event${names.length === 1 ? '' : 's'} from a crewmate`;
+    ch.share.hidden = !mine || !names.length; ch.mail.hidden = !mine || !names.length; ch.clear.hidden = !mine || !names.length;
+    ch.saveall.hidden = mine || !names.length || names.every((n) => saved.includes(n));
+    if (mine && names.length) {
+      const body = `Hi! These are the FBLA events I'm interested in:\n\n${names.map((n) => `- ${n} (${byName.get(n)?.dataset.cluster || ''})`).join('\n')}\n\nMy list on the chapter website: ${shareUrl(names)}`;
+      ch.mail.href = `mailto:${(ch.mail.getAttribute('href') || '').replace(/^mailto:/, '').split('?')[0]}?subject=${encodeURIComponent('My FBLA event list')}&body=${encodeURIComponent(body)}`;
+    }
+    ch.clear.textContent = 'Clear list'; clearArmed = 0;
+  }
+  const openChest = (mode, names, note) => {
+    if (!dlg) return;
+    chestMode = mode; if (names) sharedNames = names;
+    ch.status.textContent = ''; ch.linkbox.hidden = true;
+    ch.note.hidden = !note; ch.note.textContent = note || '';
+    renderChest();
+    if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); }
+  };
+  const closeChest = () => { if (dlg?.open) { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); } };
+  if (dlg) {
+    fab?.addEventListener('click', () => openChest('mine'));
+    dlg.addEventListener('click', (e) => {
+      if (e.target === dlg) { closeChest(); return; } // tap on the dimmed backdrop
+      if (e.target.closest('[data-chest-close]')) { closeChest(); return; }
+      const go = e.target.closest('[data-find]');
+      if (go) { e.preventDefault(); closeChest(); findEvent(go.dataset.find); return; }
+      if (e.target.closest('[data-chest-saveall]')) {
+        sharedNames.forEach((n) => setSaved(n, true)); store(); syncStars(); updateFab(true);
+        ch.saveall.hidden = true; ch.status.textContent = 'Saved to your list.';
+        return;
+      }
+      if (e.target.closest('[data-chest-clear]')) {
+        if (!clearArmed) { clearArmed = 1; ch.clear.textContent = 'Tap again to clear'; setTimeout(() => { if (clearArmed) { clearArmed = 0; ch.clear.textContent = 'Clear list'; } }, 3500); return; }
+        saved = []; store(); syncStars(); updateFab(false); renderChest(); ch.status.textContent = 'List cleared.';
+        return;
+      }
+      if (e.target.closest('[data-chest-share]')) {
+        const url = shareUrl(saved);
+        const showBox = () => { ch.linkbox.hidden = false; ch.link.value = url; ch.link.focus(); ch.link.select(); ch.status.textContent = 'Copy the link above and send it to anyone.'; };
+        if (navigator.share && matchMedia('(pointer: coarse)').matches) navigator.share({ title: 'My FBLA event list', text: 'FBLA events I\'m looking at', url }).catch(() => {});
+        else if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(() => { ch.status.textContent = 'Link copied! Paste it in a message to share your list.'; }, showBox);
+        else showBox();
+      }
+    });
+    // a shared link (compete.html?list=...) opens the panel with that list
+    const raw = new URLSearchParams(location.search).get('list');
+    if (raw) {
+      const all = raw.split('~').map((x) => x.trim()).filter(Boolean), found = [...new Set(all.filter((n) => byName.has(n)))], gone = all.length - found.length;
+      if (found.length) openChest('shared', found, `Someone shared their list with you. Tap the star on any event to save it to your own list.${gone ? ` ${gone} event${gone === 1 ? ' is' : 's are'} no longer on this year's list.` : ''}`);
+      try { history.replaceState(null, '', pageUrl() + location.hash); } catch {}
+    }
+  }
+  syncStars(); updateFab(false);
+
+  /* "Find your treasure": five clues, then the events that fit */
+  const qz = d.querySelector('[data-quiz]');
+  if (qz && cards.length) {
+    const steps = [...qz.querySelectorAll('.qz-step')], next = qz.querySelector('[data-qz-next]'), back = qz.querySelector('[data-qz-back]');
+    const count = qz.querySelector('[data-qz-count]'), stops = [...qz.querySelectorAll('.qz-stop')], ship = qz.querySelector('.qz-ship'), done = qz.querySelector('.qz-trail__done');
+    const res = d.querySelector('[data-qz-done]'), resList = res?.querySelector('[data-qz-res]'), card = qz.closest('.qz');
+    const XS = [44, 148, 252, 356, 460], PCT = [0, 23, 43, 62, 81];
+    let at = 0, byPointer = false, timer = 0;
+    const val = (k) => qz.querySelector(`input[name="qz-${k}"]:checked`);
+    const show = (n, focus) => {
+      at = n; clearTimeout(timer);
+      steps.forEach((s, i) => { s.hidden = i !== n; });
+      count.textContent = `Clue ${n + 1} of ${steps.length}`;
+      next.innerHTML = next.innerHTML.replace(/^[^<]*/, n === steps.length - 1 ? 'Show my treasure ' : 'Next clue ');
+      next.disabled = !steps[n].querySelector('input:checked');
+      back.hidden = n === 0;
+      stops.forEach((s, i) => { s.classList.toggle('is-done', i < n); s.classList.toggle('is-now', i === n); });
+      if (ship) ship.style.transform = `translate(${XS[n]}px, 0px)`;
+      if (done) done.style.strokeDasharray = `${PCT[n]} 100`;
+      if (focus) { steps[n].setAttribute('tabindex', '-1'); steps[n].focus({ preventScroll: true }); }
+    };
+    const advance = () => { if (!steps[at].querySelector('input:checked')) return; if (at < steps.length - 1) show(at + 1, true); else finish(); };
+    qz.addEventListener('pointerdown', () => { byPointer = true; });
+    qz.addEventListener('keydown', () => { byPointer = false; });
+    qz.addEventListener('change', (e) => {
+      const r = e.target.closest('input[type=radio]'); if (!r) return;
+      steps[at].querySelectorAll('.qz-opt').forEach((l) => l.classList.toggle('is-on', l.contains(r)));
+      next.disabled = false;
+      if (byPointer) { clearTimeout(timer); timer = setTimeout(advance, still ? 120 : 420); }
+    });
+    qz.addEventListener('submit', (e) => { e.preventDefault(); advance(); });
+    back.addEventListener('click', () => { if (at > 0) show(at - 1, true); });
+
+    const STYLE = { test: [['OT'], 'Has a test'], present: [['PRES'], 'Presentation'], live: [['RP', 'I'], 'Role play or interview'], build: [['PJA', 'PROD'], 'Built ahead'] };
+    const SPEAK = ['PRES', 'S', 'I', 'RP'];
+    const span = (t) => { const m = String(t || '1').match(/(\d+)\D*(\d+)?/); const a = m ? Number(m[1]) : 1; return [a, m && m[2] ? Number(m[2]) : a]; };
+    const finish = () => {
+      const grade = Number(val('grade')?.value || 9), style = val('style')?.value, crew = val('crew')?.value, stage = val('stage')?.value;
+      const worldIn = val('world'), worlds = (worldIn?.dataset.clusters || '').split('|'), worldName = worldIn?.closest('.qz-opt')?.querySelector('.qz-opt__t')?.textContent || '';
+      const scored = cards.map((c, idx) => {
+        const el = (c.dataset.el || '').split(' '), jr = c.dataset.junior === '1', [mn, mx] = span(c.dataset.team);
+        if (grade >= 11 && jr) return null;
+        let sc = 0; const why = [];
+        const st = STYLE[style];
+        if (st && st[0].some((x) => el.includes(x))) { sc += 5; why.push(st[1]); }
+        if (worlds.includes(c.dataset.cluster)) { sc += 4; why.push(worldName); }
+        if (crew === 'solo') { if (mn > 1) sc -= 6; else if (mx === 1) { sc += 2; why.push('Solo'); } else { sc += 1; why.push('Solo or team'); } }
+        if (crew === 'team') { if (mx > 1) { sc += 2; why.push(`Team of ${c.dataset.team}`); } else sc -= 2; }
+        const speaks = el.some((x) => SPEAK.includes(x));
+        if (stage === 'love' && speaks) { sc += 2; why.push('Speak to judges'); }
+        if (stage === 'no') { if (speaks) sc -= 5; else { sc += 2; why.push('No speaking'); } }
+        if (grade <= 10 && jr) { sc += 2; why.push('For 9th & 10th graders'); }
+        return { c, idx, sc, why: why.slice(0, 3) };
+      }).filter(Boolean).sort((a, b) => b.sc - a.sc || a.idx - b.idx).slice(0, 5);
+      resList.textContent = '';
+      scored.forEach((r, i) => {
+        const li = tpl('qz-res')?.content.firstElementChild?.cloneNode(true); if (!li) return;
+        const name = r.c.querySelector('.ecard__t')?.textContent || '';
+        li.style.setProperty('--i', String(i));
+        li.querySelector('.qz-r__n').textContent = String(i + 1);
+        li.querySelector('.qz-r__t').textContent = name;
+        li.querySelector('.qz-r__g').textContent = r.c.dataset.cluster || '';
+        const why = li.querySelector('.qz-r__why');
+        r.why.forEach((w) => { const s = d.createElement('span'); s.className = 'qz-why'; s.textContent = w; why.appendChild(s); });
+        li.querySelector('[data-star]').dataset.star = name;
+        li.querySelector('.qz-r__go').dataset.find = name;
+        resList.appendChild(li);
+      });
+      const total = res.querySelector('[data-qz-total]'); if (total) total.textContent = String(scored.length);
+      const sa = res.querySelector('[data-qz-saveall]'); sa.disabled = false; sa.lastChild.textContent = 'Save all to my list';
+      syncStars();
+      qz.hidden = true; res.hidden = false;
+      res.classList.remove('is-open'); requestAnimationFrame(() => requestAnimationFrame(() => res.classList.add('is-open')));
+      if (card && card.getBoundingClientRect().top < 0) card.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
+      res.focus({ preventScroll: true });
+    };
+    res?.addEventListener('click', (e) => {
+      const go = e.target.closest('[data-find]');
+      if (go) { e.preventDefault(); findEvent(go.dataset.find); return; }
+      const sa = e.target.closest('[data-qz-saveall]');
+      if (sa) {
+        resList.querySelectorAll('[data-star]').forEach((b) => setSaved(b.dataset.star, true));
+        store(); syncStars(); updateFab(true);
+        sa.disabled = true; sa.lastChild.textContent = 'Saved to your list';
+        return;
+      }
+      if (e.target.closest('[data-qz-again]')) {
+        qz.reset(); qz.querySelectorAll('.qz-opt.is-on').forEach((l) => l.classList.remove('is-on'));
+        res.hidden = true; res.classList.remove('is-open'); qz.hidden = false; show(0, true);
+        if (card && card.getBoundingClientRect().top < 0) card.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
+      }
+    });
+    show(0, false);
+  }
+
+  /* add-to-calendar menus: one open at a time; close on an outside tap or Escape */
+  d.addEventListener('click', (e) => d.querySelectorAll('details.cal[open]').forEach((x) => { if (!x.contains(e.target)) x.open = false; }));
+  d.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    d.querySelectorAll('details.cal[open]').forEach((x) => { x.open = false; x.querySelector('summary')?.focus(); });
+  });
 
   /* judge picker: three events at most */
   const picker = d.querySelector('[data-pick-max]');
@@ -414,24 +649,65 @@
       kick();
     };
 
+    /* tap an island (or use the buttons in the panel) to pin that stop: the panel shows its date,
+       its own countdown and calendar links; "Live" goes back to following the ship */
+    let pin = null, hudKey = '', pinTo = 0;
+    const picks = $$('.vy-pick__b'), calRow = $('[data-hud=cal]');
+    const pinState = (s, t) => (s.start == null ? 'none' : t < s.start ? 'soon' : t <= s.end ? 'now' : 'past');
+    const describePin = (S, i, t) => {
+      const s = S.stops[i], st = pinState(s, t), k = `${s.title} · ${S.year}`;
+      if (st === 'none') return { st, to: 0, text: [k, 'Date coming soon', s.line, `${s.title}: date coming soon.`] };
+      if (st === 'soon') return { st, to: s.start, text: [k, s.when, s.line, `${s.title}: ${s.whenLong}, ${s.line}.`] };
+      if (st === 'now') {
+        const day = Math.min(s.days, Math.max(1, Math.floor((t - s.day0) / 864e5) + 1));
+        return { st, to: 0, text: [k, 'Happening now', `${s.days > 1 ? `Day ${day} of ${s.days} · ` : 'Today · '}${s.line}`, `${s.title} is happening now.`] };
+      }
+      return { st, to: 0, text: [k, 'Done for this season', `${s.line} · ${s.whenLong}`, `${s.title} was ${s.whenLong}.`] };
+    };
+    const setPin = (i) => {
+      pin = i == null || i === '' || Number(i) === pin ? null : Number(i);
+      if (pin == null) delete root.dataset.pin; else root.dataset.pin = String(pin);
+      picks.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pick === (pin == null ? '' : String(pin)))));
+      hudKey = ''; tick();
+    };
+    root.addEventListener('click', (e) => {
+      const hit = e.target.closest('.vy-hit'), b = e.target.closest('.vy-pick__b');
+      if (hit) setPin(hit.dataset.pin);
+      else if (b) { const v = b.dataset.pick; if (v === '' ? pin != null : Number(v) !== pin) setPin(v === '' ? null : v); }
+    });
+    root.addEventListener('keydown', (e) => { if (e.key === 'Escape' && pin != null) setPin(null); });
+
     let entered = false;
     const tick = () => {
       const t = clock(), ph = phase(t), key = ph.k + ph.i + (ph.S ? ph.S.year : '');
       if (key !== lastKey) {
-        lastKey = key; scene = ph;
+        lastKey = key; scene = ph; hudKey = '';
         places.forEach((el) => setText(el, ph.S ? ph.S.stops[Number(el.dataset.i)]?.place || el.textContent : 'Coming soon'));
-        const [k1, k2, k3, sr] = describe(ph, t);
-        setText(hud.kicker, k1); setText(hud.title, k2); setText(hud.sub, k3); setText(hud.sr, sr);
-        root.toggleAttribute('data-clock', !!ph.to);
         if (entered && !anim) {
           if (still) arrive();
           else { arrived = false; root.dataset.phase = 'sail'; camera({ k: 'sail' }); clearFx(); anim = { from: Math.min(ph.g, shownG()), to: ph.g, t0: performance.now(), dur: 1800 }; kick(); }
         }
       } else scene = ph;
-      if (ph.k === 'dock') setText(hud.sub, describe(ph, t)[2]);
+      const P = pin != null && ph.S ? describePin(ph.S, pin, t) : null;
+      const hk = key + '|' + (P ? pin + P.st : '');
+      if (hk !== hudKey) {
+        hudKey = hk;
+        const [k1, k2, k3, sr] = P ? P.text : describe(ph, t);
+        setText(hud.kicker, k1); setText(hud.title, k2); setText(hud.sub, k3); setText(hud.sr, sr);
+        pinTo = P ? P.to : 0;
+        root.toggleAttribute('data-clock', !!(P ? P.to : ph.to));
+        const cal = P && P.st !== 'past' ? ph.S.stops[pin].cal : null;
+        if (calRow) {
+          calRow.hidden = !cal;
+          if (cal) { calRow.querySelector('[data-cal=google]').href = cal.google; calRow.querySelector('[data-cal=ics]').href = cal.ics; }
+        }
+      }
+      if (P) { if (P.st === 'now') setText(hud.sub, P.text[2]); }
+      else if (ph.k === 'dock') setText(hud.sub, describe(ph, t)[2]);
       if (ph.k === 'sail' && arrived) place(ph.g, false);
-      if (ph.to) {
-        let ms = Math.max(0, ph.to - t);
+      const to = P ? pinTo : ph.to;
+      if (to) {
+        let ms = Math.max(0, to - t);
         const dd = Math.floor(ms / 864e5); ms -= dd * 864e5;
         const hh = Math.floor(ms / 36e5); ms -= hh * 36e5;
         const mm = Math.floor(ms / 6e4); ms -= mm * 6e4;

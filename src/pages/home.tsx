@@ -2,6 +2,7 @@ import { advisors, allEvents, site } from "../content/site";
 import { FORMATS } from "../content/events";
 import { BuoyArt, HelmArt, PodiumArt, ShipHero, WaveEdge } from "../art";
 import { seasonStops, Voyage } from "../voyage";
+import { CalMenu, QuizInvite } from "../features";
 import { Icon } from "../icons";
 import { CtaBand, DateText, Footer, Intro, Head, Header, Marquee, Pass, Pennant, Stats, href } from "../ui";
 import { conf } from "../content/conf";
@@ -90,6 +91,7 @@ export default function Home() {
                 <li key={s.label}>
                   <span className={`route-steps__n${i === 2 ? " route-steps__n--gold" : ""}`}>{i + 1}</span>
                   <div><b>{s.label}</b><span>{s.line}{s.whenLong && <span data-until={s.until} data-after="">{` · ${s.whenLong}`}</span>}</span></div>
+                  <CalMenu cal={s.cal} what={s.title} />
                 </li>
               ))}
             </ol>
@@ -128,6 +130,7 @@ export default function Home() {
                 );
               })}
             </div>
+            <QuizInvite href={`${href.compete}#quiz`} />
           </div>
         </section>
 

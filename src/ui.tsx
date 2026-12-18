@@ -3,6 +3,7 @@ import { allEvents, rlc, site } from "./content/site";
 import { clusterIcon } from "./icons";
 import { clusters, ELEMENTS, FORMATS, judgedEvents, juniorOnly, teamLabel, type FblaEvent } from "./content/events";
 import { Barcode, IntroScene, WaveEdge } from "./art";
+import { Star } from "./features";
 import { Icon } from "./icons";
 import { conf } from "./content/conf";
 
@@ -173,7 +174,8 @@ export function EventFilters() {
 /** One event card for the explorer. */
 export function EventCard({ e, i }: { e: FblaEvent; i: number }) {
   return (
-    <li className={`ecard ecard--${i % 4}`} data-cluster={e.cluster} data-el={e.el.join(" ")} data-junior={juniorOnly(e) ? "1" : undefined} data-name={`${e.name} ${e.cluster}`.toLowerCase()}>
+    <li className={`ecard ecard--${i % 4}`} data-cluster={e.cluster} data-el={e.el.join(" ")} data-team={e.team} data-junior={juniorOnly(e) ? "1" : undefined} data-name={`${e.name} ${e.cluster}`.toLowerCase()}>
+      <Star name={e.name} />
       <span className="ecard__ic"><Icon name={clusterIcon(e.cluster)} size={22} /></span>
       <span className="ecard__t">{e.name}</span>
       <span className="ecard__g">{e.cluster}</span>

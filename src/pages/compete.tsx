@@ -3,6 +3,7 @@ import { EVENTS_SEASON } from "../content/events";
 import { PodiumArt, WaveEdge } from "../art";
 import { Voyage } from "../voyage";
 import { Icon } from "../icons";
+import { Quiz, TreasureChest } from "../features";
 import { CtaBand, EventCard, EventFilters, Footer, Head, Header, href, Intro, Pennant } from "../ui";
 
 export const meta = {
@@ -48,6 +49,13 @@ export default function Compete() {
           </div>
         </section>
 
+        <section className="band band--ink band--quiz" id="quiz">
+          <div className="wrap">
+            <Head light center kicker="Not sure where to start?" title="Find your treasure" lead="Five quick clues about how you like to work. We'll mark the events that fit you best." />
+            <Quiz />
+          </div>
+        </section>
+
         <section className="band" id="events">
           <div className="wrap">
             <Head kicker={`The ${EVENTS_SEASON} list`} title={`All ${allEvents.length} events`} lead={<>Every FBLA high school event this year, by career cluster. Rules and guidelines for each one are on <a href={site.fblaUrl}>fbla.org</a>.</>} />
@@ -56,6 +64,7 @@ export default function Compete() {
               {allEvents.map((e, i) => <EventCard key={e.name} e={e} i={i} />)}
             </ul>
             <p className="empty" data-empty hidden>No events match. Try another format, cluster or word.</p>
+            <p className="ecards-tip" data-star-tip>Tip: tap the <Icon name="star" size={16} /> on any event to save it to your list, then share it with a friend or the advisors.</p>
           </div>
         </section>
 
@@ -78,6 +87,7 @@ export default function Compete() {
         <CtaBand title="Pick your event this season" text={`Every ${site.school} student can compete. Join first, then choose with an advisor.`}>
           <a className="btn btn--white btn--lg" href={`${href.join}#interest`}>Join the crew <Icon name="arrow-right" size={20} /></a>
         </CtaBand>
+        <TreasureChest />
       </main>
       <Footer />
     </>

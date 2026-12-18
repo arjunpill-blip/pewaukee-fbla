@@ -56,6 +56,8 @@ Key files:
 | `src/content/voyage.ts` | Turns seasons into the voyage map data, with validation warnings |
 | `src/voyage.tsx` | The live voyage map markup (sea chart, ship, pirates, HUD) |
 | `src/islands.tsx` | Hand-drawn art for the Regionals, State and Nationals islands (keeps the original outlines, dock points and walking spots) |
+| `src/features.tsx` | Student tools markup: "Find your treasure" quiz, saved-events chest (dialog + floating button), star buttons, `CalMenu` (add to calendar) |
+| `src/calendar.ts` | Builds a `.ics` file per dated conference into `dist/calendar/` and Google Calendar links (all seasons in `seasons`) |
 | `src/sheet.ts` | Optional Google Sheet sync at build time |
 | `src/ui.tsx` | Header, footer, Pennant, Pass, forms, event cards/filters, intro |
 | `src/pages/*.tsx` | home, rlc (Conference), compete, inner (About, Join, Judge, Contact, 404) |
@@ -79,6 +81,20 @@ Key files:
   rolls over to the next season at midnight Aug 1 by itself. Unknown host shows "Host TBA";
   past the last listed season it shows "New route coming soon". Preview any moment with
   `?voyage-now=2027-04-05T10:00` on a page URL.
+- **Clickable islands** (Dec 2026): tap an island or its name, or use the Live / Regional / State /
+  National buttons in the map panel, to see that stop's date, place, its own countdown and calendar
+  links; "Live" (or Escape) goes back to following the ship. The ship, camera and pirates are not affected.
+- **"Find your treasure" quiz** (Compete `#quiz`, invite card on Home): five clues (grade, how you like
+  to compete, solo/team, career world, speaking comfort) on a treasure-map card with a sailing ship
+  progress trail; scores the 76 event cards already on the page and shows 5 picks with reasons, an
+  opening treasure chest, "See it" (jumps to the card in the explorer) and "Save all".
+- **Saved events (treasure chest)**: star any event (cards, quiz results); saved on the device only
+  (`localStorage['fbla-saved-events']`, no accounts). Floating "My list" button opens a panel: share
+  link (`compete.html?list=Name~Name#events`, opens a "shared with you" panel), "Email the advisors"
+  (mailto with the list), clear. Hidden when JavaScript is off.
+- **Add to calendar**: Home route steps, Conference page "Where and when" and the map panel. Google
+  Calendar link + `.ics` download (Apple, Outlook), all-day events in Central dates; regenerated
+  every build from `seasons`, so new years appear by themselves.
 - **Pennant flags** (gold swallowtail flag on a mast, rises then flutters) replace pill badges in
   every hero.
 - **Event explorer** (Compete): filter by way to compete (test / presentation / role play or
@@ -183,6 +199,9 @@ Gotchas already hit (don't reintroduce):
 5. Chapter content still missing: meeting times, dues, officers, results/awards, real chapter
    photos, Regionals start time. These belong in the Google Sheet (SHEET.md) or `site.ts`.
 6. Form email notifications are off (`NOTIFY_EMAIL` in the Apps Script); turn on if wanted.
+   Confirmation emails to people who fill in the forms were discussed and **left out for now**: they
+   would be sent from the student's personal Gmail. Revisit after the Apps Script moves to the
+   advisor's or chapter's account. A recruiting QR-code poster was also discussed and skipped.
 7. Which of the 76 events Region 7 actually runs at Regionals is unknown; the conference pages
    avoid claiming a count.
 
@@ -202,4 +221,5 @@ August reminder → live voyage map with countdown, docking pirates, fireworks �
 event list (76) with explorer filters → remove conference hero badge → forms connected to Google
 Sheet → GitHub Pages deploy → pennant flags, cache-busting → audit fixes (404, previews, a11y,
 phone menu) → multi-season automation, keep-alive, monthly task → message-in-a-bottle success card →
-hand-drawn island art on the voyage map.
+hand-drawn island art on the voyage map → clickable islands, event quiz, saved-events chest,
+add-to-calendar.
