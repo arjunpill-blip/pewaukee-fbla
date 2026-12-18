@@ -202,9 +202,10 @@ Gotchas already hit (don't reintroduce):
 5. Chapter content still missing: meeting times, dues, officers, results/awards, real chapter
    photos, Regionals start time. These belong in the Google Sheet (SHEET.md) or `site.ts`.
 6. Form email notifications are off (`NOTIFY_EMAIL` in the Apps Script); turn on if wanted.
-   The spam-limit version of `Code.gs` (Dec 17, 2026) must be pasted into the Apps Script project and
-   deployed as a new version (Deploy > Manage deployments > Edit > New version; URL unchanged) before
-   it is live. Confirmation emails to people who fill in the forms were discussed and **left out for now**: they
+   The spam-limit version of `Code.gs` is live: deployed Dec 17, 2026 as Version 2 of the existing
+   "Website forms v1" deployment (same /exec URL); checked with a no-save oversized test. After any
+   future edit: Deploy > Manage deployments > pencil > Version: New version > Deploy (never "New
+   deployment", which changes the URL). Confirmation emails to people who fill in the forms were discussed and **left out for now**: they
    would be sent from the student's personal Gmail. Revisit after the Apps Script moves to the
    advisor's or chapter's account. A recruiting QR-code poster was also discussed and skipped.
 7. Which of the 76 events Region 7 actually runs at Regionals is unknown; the conference pages
