@@ -303,8 +303,6 @@ button { font: inherit; color: inherit; }
 .vy-pick__b { flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 34px; padding: 0 6px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; font: 800 12px/1 var(--body); cursor: pointer; transition: background-color .18s, color .18s, transform .15s var(--ease), box-shadow .15s; }
 .vy-pick__b:hover { transform: translateY(-1px); box-shadow: 2px 2px 0 var(--ink); }
 .vy-pick__b[aria-pressed="true"] { background: var(--ink); color: #fff; }
-.vy-pick__live { width: 8px; height: 8px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 2px rgba(200, 16, 46, .25); }
-.vy-pick__b[aria-pressed="true"] .vy-pick__live { background: #ff4058; animation: vy-pulse 1.6s ease-out infinite; }
 .vy-cal { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px !important; font-size: 13px; }
 .vy-cal[hidden] { display: none; }
 .vy-cal a { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 8px; background: var(--gold); color: var(--ink); font-weight: 800; text-decoration: none; box-shadow: 2px 2px 0 var(--ink); transition: transform .15s var(--ease), box-shadow .15s; }

@@ -184,7 +184,7 @@ export function Voyage() {
           <a data-cal="ics" href="#" download><Icon name="calendar-plus" size={15} />Apple / Outlook</a>
         </p>
         <div className="vy-pick" role="group" aria-label="Show a stop">
-          <button className="vy-pick__b" type="button" data-pick="" aria-pressed="true"><span className="vy-pick__live" aria-hidden="true" />Live</button>
+          <button className="vy-pick__b" type="button" data-pick="" aria-pressed="true">Live</button>
           {v.stops.map((s, i) => <button key={s.title} className="vy-pick__b" type="button" data-pick={i} aria-pressed="false">{s.label}</button>)}
         </div>
         <p className="sr" aria-live="polite" data-hud="sr" />
